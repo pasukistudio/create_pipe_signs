@@ -8,7 +8,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,10 +35,10 @@ public class SelfTest {
         return s;
     }
 
-    private static void sign(ServerLevel level, BlockPos pos, Direction face, Direction.Axis axis, boolean rev, DyeColor color, int symbol) {
+    private static void sign(ServerLevel level, BlockPos pos, Direction face, Direction.Axis axis, boolean rev, DyeColor color) {
         BracketedBlockEntityBehaviour b = BlockEntityBehaviour.get(level, pos, BracketedBlockEntityBehaviour.TYPE);
         if (b != null)
-            b.applyBracket(CreatePipeSigns.PIPE_SIGN.get().stateFor(face, axis, rev, color, symbol));
+            b.applyBracket(CreatePipeSigns.PIPE_SIGN.get().stateFor(face, axis, rev, color));
     }
 
     @SubscribeEvent
@@ -48,24 +52,31 @@ public class SelfTest {
                 level.setBlock(new BlockPos(x, 119, z), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
         // row 1: pipe along X at z=0, signs on top, various colours and symbols (arrow +x / -x)
         DyeColor[] colors = {DyeColor.WHITE, DyeColor.RED, DyeColor.ORANGE, DyeColor.YELLOW, DyeColor.LIME, DyeColor.CYAN, DyeColor.BLUE, DyeColor.MAGENTA};
-        int[] symbols = {0, 1, 2, 11, 12, 13, 36, 20};
         for (int i = 0; i < 8; i++) {
             BlockPos p = new BlockPos(-4 + i, 120, 0);
             level.setBlock(p, pipe(Direction.Axis.X), 3);
-            sign(level, p, Direction.UP, Direction.Axis.X, i % 2 == 1, colors[i], symbols[i]);
+            sign(level, p, Direction.UP, Direction.Axis.X, i % 2 == 1, colors[i]);
+        }
+        // labels hanging in front of the pipe (south side), text on the front
+        String[] texts = {"WATER", "LAVA", "OIL", "PUMP 1"};
+        for (int i = 0; i < 4; i++) {
+            BlockPos lp = new BlockPos(-2 + i, 120, 1);
+            level.setBlock(lp, CreatePipeSigns.PIPE_LABEL.get().defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH), 3);
+            if (level.getBlockEntity(lp) instanceof SignBlockEntity sbe)
+                sbe.setText(new SignText().setMessage(0, Component.literal(texts[i])).setMessage(1, Component.literal("-> line 2")), true);
         }
         // row 2: pipe along Z at x=6 with signs on the east side and on top
         for (int i = 0; i < 4; i++) {
             BlockPos p = new BlockPos(6, 120, -5 + i);
             level.setBlock(p, pipe(Direction.Axis.Z), 3);
-            sign(level, p, i % 2 == 0 ? Direction.UP : Direction.WEST, Direction.Axis.Z, i >= 2, colors[i + 2], symbols[i + 2]);
+            sign(level, p, i % 2 == 0 ? Direction.UP : Direction.WEST, Direction.Axis.Z, i >= 2, colors[i + 2]);
         }
         // row 3: vertical pipe at x=-6
         for (int i = 0; i < 3; i++) {
             BlockPos p = new BlockPos(-6, 120 + i, -3);
             level.setBlock(p, pipe(Direction.Axis.Y), 3);
-            sign(level, p, Direction.SOUTH, Direction.Axis.Y, false, colors[i], symbols[i + 3]);
+            sign(level, p, Direction.SOUTH, Direction.Axis.Y, false, colors[i]);
         }
-        player.teleportTo(level, 0.5, 121.3, 1.7, 180f, 50f);
+        player.teleportTo(level, 0.5, 121.3, 3.4, 180f, 33f);
     }
 }

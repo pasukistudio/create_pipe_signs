@@ -1,12 +1,8 @@
 package de.pasuki.create.pipe_signs;
 
-import com.mojang.serialization.Codec;
 import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DyeItem;
@@ -14,16 +10,19 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -33,13 +32,14 @@ public class CreatePipeSigns {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
-    private static final DeferredRegister<DataComponentType<?>> COMPONENTS =
-            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, MOD_ID);
+    /** Wood type of the label sign; it only provides the sign texture "entity/signs/label". */
+    public static final WoodType LABEL_WOOD = WoodType.register(new WoodType(MOD_ID + ":label", BlockSetType.IRON));
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SYMBOL = COMPONENTS.register("symbol",
-            () -> DataComponentType.<Integer>builder()
-                    .persistent(Codec.intRange(0, PipeSignBlock.SYMBOLS - 1))
-                    .networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final DeferredBlock<PipeLabelBlock> PIPE_LABEL = BLOCKS.register("pipe_label",
+            () -> new PipeLabelBlock(LABEL_WOOD, BlockBehaviour.Properties.of().noCollission().noOcclusion()
+                    .strength(0.5F).sound(SoundType.COPPER)));
+    public static final DeferredItem<PipeLabelItem> PIPE_LABEL_ITEM = ITEMS.register("pipe_label",
+            () -> new PipeLabelItem(PIPE_LABEL.get(), new Item.Properties()));
 
     public static final DeferredBlock<PipeSignBlock> PIPE_SIGN = BLOCKS.register("pipe_sign",
             () -> new PipeSignBlock(BlockBehaviour.Properties.of().noOcclusion().noCollission()
@@ -50,8 +50,8 @@ public class CreatePipeSigns {
     public CreatePipeSigns(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
-        COMPONENTS.register(modEventBus);
         modEventBus.addListener(this::addToCreativeTab);
+        modEventBus.addListener((BlockEntityTypeAddBlocksEvent e) -> e.modify(BlockEntityType.SIGN, PIPE_LABEL.get()));
         NeoForge.EVENT_BUS.addListener(this::onRightClickBlock);
         if (Boolean.getBoolean("pipesigns.selftest"))
             NeoForge.EVENT_BUS.register(new SelfTest());
@@ -59,7 +59,10 @@ public class CreatePipeSigns {
 
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS)
+        {
             event.accept(PIPE_SIGN_ITEM);
+            event.accept(PIPE_LABEL_ITEM);
+        }
     }
 
     /** Right-clicking a pipe sign with a dye colours it. */
