@@ -26,6 +26,8 @@ base {
     archivesName = mod_id
 }
 tasks.named("jar") {
+    // dev-only test helpers (see CreatePipeSigns.registerDevHelper) do not belong in the release jar
+    exclude '**/LogicTest*.class', '**/SelfTest*.class'
     archiveFileName = "${mod_id}-${mod_version}-mc${minecraft_version}-neoforge.jar"
 }
 
@@ -59,6 +61,7 @@ neoForge {
 
         server {
             server()
+            systemProperty 'pipesigns.logictest', 'true'
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }

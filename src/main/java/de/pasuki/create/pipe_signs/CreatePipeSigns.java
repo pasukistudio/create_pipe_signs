@@ -74,8 +74,8 @@ public class CreatePipeSigns {
         modEventBus.addListener(this::addToCreativeTab);
         modEventBus.addListener((BlockEntityTypeAddBlocksEvent e) -> PIPE_LABELS.values().forEach(b -> e.modify(BlockEntityType.SIGN, b.get())));
         NeoForge.EVENT_BUS.addListener(this::onRightClickBlock);
-        if (Boolean.getBoolean("pipesigns.selftest"))
-            NeoForge.EVENT_BUS.register(new SelfTest());
+        registerDevHelper("pipesigns.logictest", "LogicTest");
+        registerDevHelper("pipesigns.selftest", "SelfTest");
     }
 
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
@@ -133,5 +133,17 @@ public class CreatePipeSigns {
         }
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
         event.setCanceled(true);
+    }
+
+    /** Dev-only helpers (automated checks, screenshot scene); they are left out of the release jar. */
+    private static void registerDevHelper(String property, String className) {
+        if (!Boolean.getBoolean(property))
+            return;
+        try {
+            NeoForge.EVENT_BUS.register(Class.forName(CreatePipeSigns.class.getPackageName() + "." + className)
+                    .getDeclaredConstructor().newInstance());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Dev helper " + className + " is not available", e);
+        }
     }
 }
