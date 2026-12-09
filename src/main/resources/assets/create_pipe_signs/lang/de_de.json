@@ -1,4 +1,7 @@
 {
  "block.create_pipe_signs.pipe_sign": "Rohrschild",
- "item.create_pipe_signs.pipe_sign": "Rohrschild"
+ "item.create_pipe_signs.pipe_sign": "Rohrschild",
+ "message.create_pipe_signs.symbol": "Symbol: %s",
+ "tooltip.create_pipe_signs.symbol": "Symbol: %s",
+ "tooltip.create_pipe_signs.how_to": "Schleichen + Benutzen in der Luft: nächstes Symbol. Platziertes Schild mit Farbstoff färben. Schraubenschlüssel: Pfeil drehen."
 }
