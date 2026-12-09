@@ -3,6 +3,7 @@ package de.pasuki.create.pipe_signs;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.WallSignBlock;
@@ -15,8 +16,15 @@ import net.minecraft.world.level.block.state.properties.WoodType;
  * that reach across the gap to the pipe.
  */
 public class PipeLabelBlock extends WallSignBlock {
-    public PipeLabelBlock(WoodType type, Properties properties) {
+    private final DyeColor color;
+
+    public PipeLabelBlock(WoodType type, Properties properties, DyeColor color) {
         super(type, properties);
+        this.color = color;
+    }
+
+    public DyeColor getColor() {
+        return color;
     }
 
     @Override

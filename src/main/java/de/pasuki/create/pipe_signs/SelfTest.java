@@ -61,7 +61,7 @@ public class SelfTest {
         String[] texts = {"WATER", "LAVA", "OIL", "PUMP 1"};
         for (int i = 0; i < 4; i++) {
             BlockPos lp = new BlockPos(-2 + i, 120, 1);
-            level.setBlock(lp, CreatePipeSigns.PIPE_LABEL.get().defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH), 3);
+            level.setBlock(lp, CreatePipeSigns.PIPE_LABELS.get(new DyeColor[]{DyeColor.WHITE, DyeColor.ORANGE, DyeColor.LIGHT_BLUE, DyeColor.LIME}[i]).get().defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH), 3);
             if (level.getBlockEntity(lp) instanceof SignBlockEntity sbe)
                 sbe.setText(new SignText().setMessage(0, Component.literal(texts[i])).setMessage(1, Component.literal("-> line 2")), true);
         }

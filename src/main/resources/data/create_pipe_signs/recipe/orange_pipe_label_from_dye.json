@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "tag": "create_pipe_signs:labels"
+  },
+  {
+   "item": "minecraft:orange_dye"
+  }
+ ],
+ "result": {
+  "id": "create_pipe_signs:orange_pipe_label",
+  "count": 1
+ }
+}
