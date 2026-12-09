@@ -25,8 +25,10 @@ for x in (28, 200): rect(x, 90, x + 28, 174, (118, 56, 40, 255)); rect(x + 3, 93
 # arrow sign on top
 frame(70, 52, 186, 100, (240, 170, 40, 255), (50, 40, 30, 255), 5)
 INK = (30, 24, 20, 255)
-rect(98, 72, 160, 82, INK)
-for i in range(16): rect(98 - 1 + i, 77 - i, 98 + i, 78 + i, INK)       # head pointing left
+rect(112, 72, 162, 82, INK)                                # shaft
+for i in range(26):                                        # long head, single-pixel tip at x=84, y=76/77
+    h = max(1, round(i * 0.55))
+    rect(84 + i, 77 - h, 85 + i, 77 + h, INK)
 # text label in front
 frame(56, 130, 200, 206, (240, 240, 236, 255), (50, 50, 50, 255), 5)
 rect(76, 150, 176, 160, (40, 40, 40, 255)); rect(76, 174, 142, 184, (40, 40, 40, 255))
