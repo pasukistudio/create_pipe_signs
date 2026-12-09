@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "create_pipe_signs:item/pipe_sign"
+ }
+}

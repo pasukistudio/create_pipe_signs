@@ -1,0 +1,282 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "up",
+    "pipe_axis": "x",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "pipe_axis": "x",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "pipe_axis": "z",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "up",
+    "pipe_axis": "z",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north"
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "pipe_axis": "x",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 180,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "pipe_axis": "x",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 180,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "pipe_axis": "z",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "down",
+    "pipe_axis": "z",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 180,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "pipe_axis": "x",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_east",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "pipe_axis": "x",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_east",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "pipe_axis": "y",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 270,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "pipe_axis": "y",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "pipe_axis": "x",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_east",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "pipe_axis": "x",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_east",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "pipe_axis": "y",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "pipe_axis": "y",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 90,
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "pipe_axis": "y",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "pipe_axis": "y",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "pipe_axis": "z",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_east",
+    "x": 90,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "pipe_axis": "z",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_east",
+    "x": 270,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "pipe_axis": "y",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "pipe_axis": "y",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_north",
+    "x": 90,
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "pipe_axis": "z",
+    "reversed": "false"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_east",
+    "x": 270,
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "pipe_axis": "z",
+    "reversed": "true"
+   },
+   "apply": {
+    "model": "create_pipe_signs:block/pipe_sign_east",
+    "x": 90,
+    "y": 270
+   }
+  }
+ ]
+}
