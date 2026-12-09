@@ -1,30 +1,49 @@
-"""Generates the 256x256 mod icon. Run from the project root: py tools/gen_icon.py"""
-import zlib, struct
+"""Generates the 256x256 round mod icon in the Create-addon style. Run from the project root: py tools/gen_icon.py"""
+import zlib, struct, math
 W = H = 256
+S = 4  # supersampling for the round edge
 img = [[(0, 0, 0, 0)] * W for _ in range(H)]
+def px(x, y, c):
+    if 0 <= x < W and 0 <= y < H: img[y][x] = c
 def rect(x0, y0, x1, y1, c):
     for y in range(y0, y1):
-        for x in range(x0, x1): img[y][x] = c
+        for x in range(x0, x1): px(x, y, c)
+def frame(x0, y0, x1, y1, fill, border, t=4):
+    rect(x0, y0, x1, y1, border); rect(x0 + t, y0 + t, x1 - t, y1 - t, fill)
+# background: blue gradient with blueprint grid
 for y in range(H):
-    t = y / H
-    c = (int(120 + 60 * t), int(170 + 40 * t), int(225 - 20 * t), 255)
-    for x in range(W): img[y][x] = c
-rect(0, 176, W, H, (120, 120, 126, 255))
-for x in range(0, W, 32): rect(x, 176, x + 2, H, (95, 95, 100, 255))
-for y in range(176, H, 32): rect(0, y, W, y + 2, (95, 95, 100, 255))
-rect(0, 86, W, 150, (176, 98, 74, 255)); rect(0, 86, W, 98, (204, 128, 98, 255)); rect(0, 138, W, 150, (138, 74, 56, 255))
-for x in range(24, W, 64): rect(x, 82, x + 10, 154, (150, 82, 62, 255))
-INK = (25, 25, 25, 255)
-def sign(x0, col, left):
-    rect(x0, 70, x0 + 64, 100, (60, 60, 60, 255)); rect(x0 + 3, 73, x0 + 61, 97, col)
-    rect(x0 + 18, 83, x0 + 46, 88, INK)                      # shaft
-    for i in range(10):                                       # head: tip on the pointing side
-        hx = x0 + 10 + i if left else x0 + 53 - i
-        rect(hx, 85 - i, hx + 1, 86 + i, INK)
-sign(14, (240, 170, 40, 255), True); sign(96, (90, 190, 60, 255), False); sign(178, (60, 170, 210, 255), True)
-rect(52, 118, 204, 172, (60, 60, 60, 255)); rect(56, 122, 200, 168, (235, 235, 235, 255))
-rect(70, 132, 170, 140, (40, 40, 40, 255)); rect(70, 148, 140, 156, (40, 40, 40, 255))
-raw = b"".join(b"\x00" + bytes(v for px in row for v in px) for row in img)
+    for x in range(W):
+        t = math.hypot(x - 128, y - 128) / 128
+        c = (int(70 + 40 * t), int(140 + 30 * t), int(215 - 10 * t), 255)
+        if x % 32 < 2 or y % 32 < 2: c = (min(255, c[0] + 28), min(255, c[1] + 28), min(255, c[2] + 20), 255)
+        img[y][x] = c
+# copper pipe, diagonal-free horizontal, big
+rect(0, 96, W, 168, (118, 56, 40, 255))          # outline
+rect(0, 100, W, 164, (176, 98, 74, 255))
+rect(0, 100, W, 114, (212, 136, 104, 255)); rect(0, 150, W, 164, (138, 74, 56, 255))
+for x in (28, 200): rect(x, 90, x + 28, 174, (118, 56, 40, 255)); rect(x + 3, 93, x + 25, 171, (150, 82, 62, 255))
+# arrow sign on top
+frame(70, 52, 186, 100, (240, 170, 40, 255), (50, 40, 30, 255), 5)
+INK = (30, 24, 20, 255)
+rect(98, 72, 160, 82, INK)
+for i in range(16): rect(98 - 1 + i, 77 - i, 98 + i, 78 + i, INK)       # head pointing left
+# text label in front
+frame(56, 130, 200, 206, (240, 240, 236, 255), (50, 50, 50, 255), 5)
+rect(76, 150, 176, 160, (40, 40, 40, 255)); rect(76, 174, 142, 184, (40, 40, 40, 255))
+# round mask with light ring
+for y in range(H):
+    for x in range(W):
+        d = math.hypot(x - 127.5, y - 127.5)
+        if d > 126: img[y][x] = (0, 0, 0, 0)
+        elif d > 118: img[y][x] = (232, 242, 255, 255)
+        elif d > 114:
+            c = img[y][x]; img[y][x] = (c[0] // 2, c[1] // 2, c[2] // 2, 255)
+# soften the outer edge
+for y in range(H):
+    for x in range(W):
+        d = math.hypot(x - 127.5, y - 127.5)
+        if 125 < d <= 126.6 and img[y][x][3]: img[y][x] = img[y][x][:3] + (int(255 * (126.6 - d) / 1.6),)
+raw = b"".join(b"\x00" + bytes(v for p in row for v in p) for row in img)
 def ch(t, d):
     c = struct.pack(">I", len(d)) + t + d
     return c + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
