@@ -28,7 +28,7 @@ base {
 tasks.named("jar") {
     // dev-only test helpers (see CreatePipeSigns.registerDevHelper) do not belong in the release jar
     exclude '**/LogicTest*.class', '**/SelfTest*.class'
-    archiveFileName = "${mod_id}-${mod_version}-mc${minecraft_version}-neoforge.jar"
+    archiveFileName = "${mod_id}-${mod_version}-mc${minecraft_version}-Create-${create_version}-neoforge.jar"
 }
 
 
