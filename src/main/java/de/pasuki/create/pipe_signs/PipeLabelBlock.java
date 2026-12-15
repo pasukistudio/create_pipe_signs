@@ -62,21 +62,27 @@ public class PipeLabelBlock extends SignBlock {
         return color;
     }
 
-    /** The slab of the cell that touches the pipe; it is what you point at. */
-    private static VoxelShape shape(Direction facing) {
+    /** The slab of the cell that touches the pipe; it is what you point at. On a vertical pipe the board stands upright. */
+    private static VoxelShape shape(Direction facing, boolean upright) {
         return switch (facing) {
-            case NORTH -> Block.box(0, 4, 14, 16, 12, 16);
-            case SOUTH -> Block.box(0, 4, 0, 16, 12, 2);
-            case EAST -> Block.box(0, 4, 0, 2, 12, 16);
-            case WEST -> Block.box(14, 4, 0, 16, 12, 16);
+            case NORTH -> upright ? Block.box(4, 0, 14, 12, 16, 16) : Block.box(0, 4, 14, 16, 12, 16);
+            case SOUTH -> upright ? Block.box(4, 0, 0, 12, 16, 2) : Block.box(0, 4, 0, 16, 12, 2);
+            case EAST -> upright ? Block.box(0, 0, 4, 2, 16, 12) : Block.box(0, 4, 0, 2, 12, 16);
+            case WEST -> upright ? Block.box(14, 0, 4, 16, 16, 12) : Block.box(14, 4, 0, 16, 12, 16);
             case UP -> Block.box(0, 0, 0, 16, 2, 16);
             case DOWN -> Block.box(0, 14, 0, 16, 16, 16);
         };
     }
 
+    private static boolean upright(BlockState state, BlockGetter level, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        return facing.getAxis().isHorizontal()
+                && FluidPropagator.getStraightPipeAxis(level.getBlockState(pos.relative(facing.getOpposite()))) == Direction.Axis.Y;
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shape(state.getValue(FACING));
+        return shape(state.getValue(FACING), upright(state, level, pos));
     }
 
     @Override
@@ -136,7 +142,7 @@ public class PipeLabelBlock extends SignBlock {
 
     @Override
     public Vec3 getSignHitboxCenterPosition(BlockState state) {
-        return shape(state.getValue(FACING)).bounds().getCenter();
+        return shape(state.getValue(FACING), false).bounds().getCenter();
     }
 
     @Override

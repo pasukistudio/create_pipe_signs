@@ -60,10 +60,11 @@ public class PipeLabelRenderer implements BlockEntityRenderer<SignBlockEntity> {
         // local frame: r = text direction, u = text up, n = away from the pipe (r x u = n)
         Vector3f n = new Vector3f(facing.step());
         Vector3f u, r;
-        if (facing.getAxis().isHorizontal()) {
+        if (facing.getAxis().isHorizontal() && pipeAxis != Direction.Axis.Y) {
             u = new Vector3f(0, 1, 0);
             r = new Vector3f(u).cross(n);
         } else {
+            // text runs along the pipe: on a vertical pipe the board stands upright and the text reads from bottom to top
             r = new Vector3f(Direction.fromAxisAndDirection(pipeAxis, Direction.AxisDirection.POSITIVE).step());
             u = new Vector3f(n).cross(r);
         }

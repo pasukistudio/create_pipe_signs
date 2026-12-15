@@ -98,6 +98,6 @@ public class SelfTest {
         level.setBlock(vl, CreatePipeSigns.PIPE_LABELS.get(DyeColor.RED).get().defaultBlockState().setValue(PipeLabelBlock.FACING, Direction.EAST), 3);
         if (level.getBlockEntity(vl) instanceof SignBlockEntity sbe)
             sbe.setText(new SignText().setMessage(0, Component.literal("VERT")).setMessage(1, Component.literal("line 2")), true);
-        player.teleportTo(level, 7.6, 122.6, -1.0, 135f, 40f);
+        player.teleportTo(level, -3.4, 121.9, -0.2, 140f, 8f);
     }
 }
