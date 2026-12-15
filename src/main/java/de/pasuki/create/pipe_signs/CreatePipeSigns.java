@@ -4,6 +4,8 @@ import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehavi
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -40,6 +42,7 @@ public class CreatePipeSigns {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
     /** Registry name of the label in a colour: white keeps the plain name. */
     public static String labelName(DyeColor color) {
@@ -74,22 +77,25 @@ public class CreatePipeSigns {
     public static final DeferredItem<PipeSignItem> PIPE_SIGN_ITEM = ITEMS.register("pipe_sign",
             () -> new PipeSignItem(PIPE_SIGN.get(), new Item.Properties()));
 
+    /** Our own creative tab: the arrow sign first, then the labels in all 16 colours. */
+    public static final java.util.function.Supplier<CreativeModeTab> TAB = TABS.register("pipe_signs",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup." + MOD_ID))
+                    .icon(() -> new ItemStack(PIPE_SIGN_ITEM.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(PIPE_SIGN_ITEM.get());
+                        PIPE_LABEL_ITEMS.values().forEach(i -> output.accept(i.get()));
+                    })
+                    .build());
+
     public CreatePipeSigns(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
-        modEventBus.addListener(this::addToCreativeTab);
+        TABS.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(this::onRightClickBlock);
         registerDevHelper("pipesigns.logictest", "LogicTest");
         registerDevHelper("pipesigns.selftest", "SelfTest");
-    }
-
-    private void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS)
-        {
-            event.accept(PIPE_SIGN_ITEM);
-            PIPE_LABEL_ITEMS.values().forEach(event::accept);
-        }
     }
 
     /**

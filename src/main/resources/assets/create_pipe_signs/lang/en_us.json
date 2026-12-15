@@ -1,4 +1,5 @@
 {
+ "itemGroup.create_pipe_signs": "Create: Pipe Signs",
  "block.create_pipe_signs.pipe_sign": "Pipe Arrow Sign",
  "item.create_pipe_signs.pipe_sign": "Pipe Arrow Sign",
  "block.create_pipe_signs.pipe_label": "Pipe Label",

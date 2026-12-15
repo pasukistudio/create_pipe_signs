@@ -30,7 +30,7 @@ def board(c):
     return (mix(r), mix(g), mix(b), 255)
 def dark(col, f): return (int(col[0] * f), int(col[1] * f), int(col[2] * f), 255)
 
-en, de = {"block.create_pipe_signs.pipe_sign": "Pipe Arrow Sign", "item.create_pipe_signs.pipe_sign": "Pipe Arrow Sign"},          {"block.create_pipe_signs.pipe_sign": "Rohr-Pfeilschild", "item.create_pipe_signs.pipe_sign": "Rohr-Pfeilschild"}
+en, de = {"itemGroup.create_pipe_signs": "Create: Pipe Signs", "block.create_pipe_signs.pipe_sign": "Pipe Arrow Sign", "item.create_pipe_signs.pipe_sign": "Pipe Arrow Sign"},          {"itemGroup.create_pipe_signs": "Create: Pipe Signs", "block.create_pipe_signs.pipe_sign": "Rohr-Pfeilschild", "item.create_pipe_signs.pipe_sign": "Rohr-Pfeilschild"}
 labels_tag = []
 for c, (rgb, e, g) in COLORS.items():
     n = name(c)
