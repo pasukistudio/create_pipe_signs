@@ -59,6 +59,12 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Normal client for trying things out by hand (no demo scene, does not close itself)
+        clientPlay {
+            client()
+            jvmArguments.add '-Xmx3G'
+        }
+
         server {
             server()
             systemProperty 'pipesigns.logictest', 'true'

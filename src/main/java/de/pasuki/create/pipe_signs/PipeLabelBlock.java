@@ -46,6 +46,12 @@ public class PipeLabelBlock extends WallSignBlock {
         return RenderShape.MODEL;
     }
 
+    /** Vanilla wall signs ask their item for the name; ours is a normal BlockItem, which asks the block back. */
+    @Override
+    public String getDescriptionId() {
+        return net.minecraft.Util.makeDescriptionId("block", net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this));
+    }
+
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new PipeLabelBlockEntity(pos, state);

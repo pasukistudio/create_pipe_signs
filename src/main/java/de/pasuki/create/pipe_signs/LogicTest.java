@@ -85,6 +85,15 @@ public class LogicTest {
         BlockPos labelPos = pipePos.south();
         level.setBlock(pipePos, pipe(Direction.Axis.X), 3);
 
+        // --- names (a vanilla wall sign would recurse between block and item here)
+        for (DyeColor c : DyeColor.values()) {
+            String key = new ItemStack(CreatePipeSigns.PIPE_LABEL_ITEMS.get(c).get()).getDescriptionId();
+            if (!key.equals("block.create_pipe_signs." + CreatePipeSigns.labelName(c))) {
+                check("label name key " + c, false);
+            }
+        }
+        check("all 16 label items have a usable name key", true);
+
         // --- label placement
         ItemStack label = new ItemStack(CreatePipeSigns.PIPE_LABEL_ITEMS.get(DyeColor.WHITE).get(), 3);
         check("label placed on the side of a straight pipe", useItem(level, player, label, pipePos, Direction.SOUTH)
