@@ -105,6 +105,10 @@ public class CreatePipeSigns {
     @SubscribeEvent
     public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
+        if (stack.getItem() instanceof PipeSignItem) {
+            cycleSymbol(event);
+            return;
+        }
         if (!(stack.getItem() instanceof DyeItem dye))
             return;
         Level level = event.getLevel();
@@ -142,6 +146,22 @@ public class CreatePipeSigns {
             bracket.applyBracket(sign.setValue(PipeSignBlock.COLOR, dye.getDyeColor()));
             if (!event.getEntity().isCreative())
                 stack.shrink(1);
+        }
+        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+        event.setCanceled(true);
+    }
+
+    /** Right-clicking a placed arrow sign with another sign switches its picture (sneak: backwards). */
+    private void cycleSymbol(PlayerInteractEvent.RightClickBlock event) {
+        Level level = event.getLevel();
+        BracketedBlockEntityBehaviour bracket = BlockEntityBehaviour.get(level, event.getPos(), BracketedBlockEntityBehaviour.TYPE);
+        if (bracket == null || !bracket.isBracketPresent() || bracket.getBracket().getBlock() != PIPE_SIGN.get())
+            return;
+        if (!level.isClientSide) {
+            BlockState sign = bracket.getBracket();
+            PipeSymbol next = sign.getValue(PipeSignBlock.SYMBOL).next(event.getEntity().isShiftKeyDown());
+            bracket.applyBracket(sign.setValue(PipeSignBlock.SYMBOL, next));
+            event.getEntity().displayClientMessage(Component.translatable(next.translationKey()), true);
         }
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
         event.setCanceled(true);

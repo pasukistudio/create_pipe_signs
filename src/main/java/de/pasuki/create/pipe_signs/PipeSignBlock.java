@@ -26,16 +26,18 @@ public class PipeSignBlock extends BracketBlock {
     /** A label wraps the same pipe: the arrow then sits as a plate on the label's ring and has no ring of its own. */
     public static final BooleanProperty STACKED = BooleanProperty.create("stacked");
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
+    /** The picture on the plate: the flow arrow or a hazard symbol. */
+    public static final EnumProperty<PipeSymbol> SYMBOL = EnumProperty.create("symbol", PipeSymbol.class);
 
     public PipeSignBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(REVERSED, false).setValue(STACKED, false).setValue(COLOR, DyeColor.WHITE));
+        registerDefaultState(defaultBlockState().setValue(REVERSED, false).setValue(STACKED, false).setValue(COLOR, DyeColor.WHITE).setValue(SYMBOL, PipeSymbol.ARROW));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(REVERSED, STACKED, COLOR);
+        builder.add(REVERSED, STACKED, COLOR, SYMBOL);
     }
 
     /** The axis the pipe runs along, derived from FACING and AXIS_ALONG_FIRST_COORDINATE. */

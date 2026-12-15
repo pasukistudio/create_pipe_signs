@@ -16,6 +16,9 @@ A thin plate that wraps around a straight pipe and points along it.
 - 16 dye colours – right-click with a dye
 - place it on any side of the pipe; the arrow points the way you were looking, flip it with a wrench
 - one sign per pipe
+- **hazard symbols:** right-click a placed sign with another arrow sign to switch the picture – radioactive, biohazard, corrosive, toxic, flammable, explosive, warning, high voltage (sneak goes back)
+
+![Hazard symbols](GALLERY_SYMBOLS)
 
 ### Pipe Label
 A sign with text that wraps around a straight pipe, on any side – top, bottom, left or right.
@@ -61,4 +64,4 @@ Modpacks: allowed. Licence: MIT. Source: https://github.com/pasukistudio/create_
 | Licence | MIT |
 | Release type | beta |
 | Icon | docs/icon.png |
-| Gallery | docs/prototype.png, docs/gifs/recipe_*.gif |
+| Gallery | docs/prototype.png, docs/symbols.png, docs/gifs/recipe_*.gif |

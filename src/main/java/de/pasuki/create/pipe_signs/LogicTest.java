@@ -173,6 +173,23 @@ public class LogicTest {
         check("wrench rotation flips the arrow", flipped.getValue(PipeSignBlock.REVERSED));
         check("a second sign is refused while one is present", !useItem(level, player, new ItemStack(CreatePipeSigns.PIPE_SIGN_ITEM.get()), pipePos, Direction.UP));
 
+        // --- hazard symbols: a second sign in hand switches the picture
+        player.setItemInHand(InteractionHand.MAIN_HAND, arrow);
+        check("arrow sign shows the arrow at first", b.getBracket().getValue(PipeSignBlock.SYMBOL) == PipeSymbol.ARROW);
+        var cyc = rightClick(player, pipePos, Direction.UP);
+        check("a sign in hand switches to the next symbol", cyc.isCanceled() && b.getBracket().getValue(PipeSignBlock.SYMBOL) == PipeSymbol.RADIOACTIVE);
+        check("switching keeps the colour", b.getBracket().getValue(PipeSignBlock.COLOR) == DyeColor.RED);
+        check("switching consumes nothing", arrow.getCount() == 1);
+        player.setShiftKeyDown(true);
+        rightClick(player, pipePos, Direction.UP);
+        rightClick(player, pipePos, Direction.UP);
+        player.setShiftKeyDown(false);
+        check("sneaking switches backwards (wraps to the last symbol)", b.getBracket().getValue(PipeSignBlock.SYMBOL) == PipeSymbol.VOLTAGE);
+        for (int i = 0; i < 1; i++) rightClick(player, pipePos, Direction.UP);
+        check("and forward again wraps to the arrow", b.getBracket().getValue(PipeSignBlock.SYMBOL) == PipeSymbol.ARROW);
+        for (PipeSymbol sym : PipeSymbol.values())
+            check("symbol name key " + sym, sym.translationKey().startsWith("symbol."));
+
         // --- arrow and label on the same pipe form one unit
         check("arrow alone is not stacked", !b.getBracket().getValue(PipeSignBlock.STACKED));
         BlockPos sideLabel = pipePos.south();

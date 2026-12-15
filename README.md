@@ -2,12 +2,15 @@
 
 ![Pipe arrow signs and labels](docs/prototype.png)
 
+![Hazard symbols](docs/symbols.png)
+
 A [Create](https://modrinth.com/mod/create) add-on for marking fluid pipes: **coloured arrow signs** that show which way a fluid flows, and **text labels** in 16 colours that say what is in the pipe.
 
 ## Features
 
 - **Pipe Arrow Sign** – a thin plate that wraps around a straight pipe and points along it. Dye it in any of the 16 colours. It goes on the side you click and points the way you were looking; a wrench flips it.
 - **Pipe Label** – a vanilla-style sign (several lines, dyed or glowing text, the usual editing screen) that wraps around a straight pipe on any side: top, bottom, left or right. On vertical pipes the board stands upright and the text runs along the pipe.
+- **Hazard symbols:** the arrow plate can show radioactive, biohazard, corrosive, toxic, flammable, explosive, warning or high-voltage instead of the arrow.
 - An arrow sign and a label on the same pipe form one unit (the arrow sits on the label's ring); they cannot share a side.
 - Own creative tab, works on Create's normal and glass fluid pipes, English and German translations.
 
@@ -18,6 +21,7 @@ A [Create](https://modrinth.com/mod/create) add-on for marking fluid pipes: **co
 | Place an arrow sign | Right-click a straight pipe with the sign. It goes on the side you click, pointing the way you look. |
 | Colour an arrow sign | Right-click it with a dye. |
 | Flip an arrow | Right-click it with a wrench. |
+| Switch the picture | Right-click a placed sign with another arrow sign (sneak: backwards). |
 | Place a label | Right-click the side, top or bottom of a straight pipe with the label, then type your text. |
 | Colour the label's board | Sneak and right-click it with a dye. |
 | Colour the label's text | Right-click it with a dye (vanilla behaviour). |

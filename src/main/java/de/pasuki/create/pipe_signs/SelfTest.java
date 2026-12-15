@@ -98,6 +98,16 @@ public class SelfTest {
         level.setBlock(vl, CreatePipeSigns.PIPE_LABELS.get(DyeColor.RED).get().defaultBlockState().setValue(PipeLabelBlock.FACING, Direction.EAST), 3);
         if (level.getBlockEntity(vl) instanceof SignBlockEntity sbe)
             sbe.setText(new SignText().setMessage(0, Component.literal("VERT")).setMessage(1, Component.literal("line 2")), true);
-        player.teleportTo(level, 0.5, 121.4, 3.6, 180f, 30f);
+        // row 5: the eight hazard symbols
+        PipeSymbol[] symbols = PipeSymbol.values();
+        DyeColor[] symColors = {DyeColor.YELLOW, DyeColor.YELLOW, DyeColor.LIME, DyeColor.WHITE, DyeColor.RED, DyeColor.ORANGE, DyeColor.YELLOW, DyeColor.CYAN, DyeColor.YELLOW};
+        for (int i = 1; i < symbols.length; i++) {
+            BlockPos p = new BlockPos(-5 + i, 121, 1);
+            level.setBlock(p, pipe(Direction.Axis.X), 3);
+            BracketedBlockEntityBehaviour b = BlockEntityBehaviour.get(level, p, BracketedBlockEntityBehaviour.TYPE);
+            if (b != null)
+                b.applyBracket(CreatePipeSigns.PIPE_SIGN.get().stateFor(Direction.UP, Direction.Axis.X, false, symColors[i]).setValue(PipeSignBlock.SYMBOL, symbols[i]));
+        }
+        player.teleportTo(level, 0.5, 122.6, 4.6, 180f, 32f);
     }
 }
