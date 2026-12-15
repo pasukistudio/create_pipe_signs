@@ -29,6 +29,18 @@
   "facing=west,waterlogged=false": {
    "model": "create_pipe_signs:block/cyan_pipe_label",
    "y": 270
+  },
+  "facing=up,waterlogged=true": {
+   "model": "create_pipe_signs:block/cyan_pipe_label"
+  },
+  "facing=up,waterlogged=false": {
+   "model": "create_pipe_signs:block/cyan_pipe_label"
+  },
+  "facing=down,waterlogged=true": {
+   "model": "create_pipe_signs:block/cyan_pipe_label"
+  },
+  "facing=down,waterlogged=false": {
+   "model": "create_pipe_signs:block/cyan_pipe_label"
   }
  }
 }

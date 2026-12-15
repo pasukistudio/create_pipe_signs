@@ -111,8 +111,8 @@ public class CreatePipeSigns {
                 SignText front = old.getFrontText(), back = old.getBackText();
                 boolean waxed = old.isWaxed();
                 BlockState next = PIPE_LABELS.get(dye.getDyeColor()).get().defaultBlockState()
-                        .setValue(WallSignBlock.FACING, clicked.getValue(WallSignBlock.FACING))
-                        .setValue(WallSignBlock.WATERLOGGED, clicked.getValue(WallSignBlock.WATERLOGGED));
+                        .setValue(PipeLabelBlock.FACING, clicked.getValue(PipeLabelBlock.FACING))
+                        .setValue(PipeLabelBlock.WATERLOGGED, clicked.getValue(PipeLabelBlock.WATERLOGGED));
                 level.setBlock(pos, next, 3);
                 if (level.getBlockEntity(pos) instanceof SignBlockEntity fresh) {
                     fresh.setText(front, true);

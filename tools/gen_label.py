@@ -16,7 +16,7 @@ def png(path, w, h, px):
 
 def peg(x0):
     return {"from": [x0, 7, 16], "to": [x0 + 2, 9, 20], "faces": {d: {"uv": [0, 0, 2, 4], "texture": "#edge"} for d in ("north", "south", "east", "west", "up", "down")}}
-rot = {"north": 0, "east": 90, "south": 180, "west": 270}
+rot = {"north": 0, "east": 90, "south": 180, "west": 270, "up": 0, "down": 0}
 COLORS = {  # name: (rgb of the dye, english, german)
  "white":(0xF9FFFE,"White","Weiße"),"orange":(0xF9801D,"Orange","Orange"),"magenta":(0xC74EBD,"Magenta","Magenta"),
  "light_blue":(0x3AB3DA,"Light Blue","Hellblaue"),"yellow":(0xFED83D,"Yellow","Gelbe"),"lime":(0x80C71F,"Lime","Hellgrüne"),

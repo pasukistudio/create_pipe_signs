@@ -31,14 +31,15 @@ for b, r in base.items():
     up = {"uv": [0, 0, 16, 16], "texture": "#sign", "tintindex": 0}
     if r: up["rotation"] = r
     side = {"uv": [0, 15, 16, 16], "texture": "#sign", "tintindex": 0}
-    # a saddle that wraps the pipe: top plate plus two straps hanging down both sides (pipe core is 4..12)
+    # a closed ring around the pipe (core is 4..12, plates 0.4 px thick): arrow plate on top, plain plates on the other three sides
     strap = {"uv": [0, 15, 16, 16], "texture": "#sign", "tintindex": 0}
+    all_side = {d: strap for d in ("up", "down", "north", "south", "east", "west")}
     def box(x0, y0, x1, y1, faces):
         return {"from": [x0, y0, 4], "to": [x1, y1, 12], "faces": faces}
-    all_side = {d: strap for d in ("up", "down", "north", "south", "east", "west")}
     m = {"textures": {"particle": "create_pipe_signs:block/pipe_sign", "sign": "create_pipe_signs:block/pipe_sign"},
          "elements": [box(3.6, 12, 12.4, 12.4, {"up": up, "down": strap, "north": strap, "south": strap, "east": strap, "west": strap}),
-                      box(3.6, 8.5, 4, 12, all_side), box(12, 8.5, 12.4, 12, all_side)]}
+                      box(3.6, 3.6, 12.4, 4, all_side),
+                      box(3.6, 4, 4, 12, all_side), box(12, 4, 12.4, 12, all_side)]}
     json.dump(m, open(A + f"models/block/pipe_sign_{b}.json", "w"))
 
 # blockstate: full variant keys (partial keys are not supported). Minecraft applies x first, then y.

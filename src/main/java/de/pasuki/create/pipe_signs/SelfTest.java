@@ -61,7 +61,7 @@ public class SelfTest {
         String[] texts = {"WATER", "LAVA", "OIL", "PUMP 1"};
         for (int i = 0; i < 4; i++) {
             BlockPos lp = new BlockPos(-2 + i, 120, 1);
-            level.setBlock(lp, CreatePipeSigns.PIPE_LABELS.get(new DyeColor[]{DyeColor.WHITE, DyeColor.ORANGE, DyeColor.LIGHT_BLUE, DyeColor.LIME}[i]).get().defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH), 3);
+            level.setBlock(lp, CreatePipeSigns.PIPE_LABELS.get(new DyeColor[]{DyeColor.WHITE, DyeColor.ORANGE, DyeColor.LIGHT_BLUE, DyeColor.LIME}[i]).get().defaultBlockState().setValue(PipeLabelBlock.FACING, Direction.SOUTH), 3);
             if (level.getBlockEntity(lp) instanceof SignBlockEntity sbe)
                 sbe.setText(new SignText().setMessage(0, Component.literal(texts[i])).setMessage(1, Component.literal("-> line 2")), true);
         }
@@ -77,6 +77,24 @@ public class SelfTest {
             level.setBlock(p, pipe(Direction.Axis.Y), 3);
             sign(level, p, Direction.SOUTH, Direction.Axis.Y, false, colors[i]);
         }
-        player.teleportTo(level, 0.5, 121.3, 3.4, 180f, 33f);
+        // row 4: pipe at z=-3, y=121 with labels on all four sides, and a vertical pipe with a label
+        String[][] t4 = {{"TOP", "line 2"}, {"BOTTOM", "line 2"}, {"FRONT", "line 2"}, {"BACK", "line 2"}};
+        Direction[] faces = {Direction.UP, Direction.DOWN, Direction.SOUTH, Direction.NORTH};
+        DyeColor[] c4 = {DyeColor.WHITE, DyeColor.ORANGE, DyeColor.LIME, DyeColor.BLUE};
+        for (int x = -3; x <= 3; x++)
+            level.setBlock(new BlockPos(x, 121, -3), pipe(Direction.Axis.X), 3);
+        for (int i = 0; i < 4; i++) {
+            BlockPos lp = new BlockPos(-2 + i * 2, 121, -3).relative(faces[i]);
+            level.setBlock(lp, CreatePipeSigns.PIPE_LABELS.get(c4[i]).get().defaultBlockState().setValue(PipeLabelBlock.FACING, faces[i]), 3);
+            if (level.getBlockEntity(lp) instanceof SignBlockEntity sbe)
+                sbe.setText(new SignText().setMessage(0, Component.literal(t4[i][0])).setMessage(1, Component.literal(t4[i][1])), true);
+        }
+        for (int i = 0; i < 3; i++)
+            level.setBlock(new BlockPos(-6, 120 + i, -3), pipe(Direction.Axis.Y), 3);
+        BlockPos vl = new BlockPos(-6, 121, -2);
+        level.setBlock(vl, CreatePipeSigns.PIPE_LABELS.get(DyeColor.RED).get().defaultBlockState().setValue(PipeLabelBlock.FACING, Direction.SOUTH), 3);
+        if (level.getBlockEntity(vl) instanceof SignBlockEntity sbe)
+            sbe.setText(new SignText().setMessage(0, Component.literal("VERT")).setMessage(1, Component.literal("line 2")), true);
+        player.teleportTo(level, 0.3, 122.7, 1.6, 172f, 28f);
     }
 }

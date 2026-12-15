@@ -98,7 +98,7 @@ public class LogicTest {
         ItemStack label = new ItemStack(CreatePipeSigns.PIPE_LABEL_ITEMS.get(DyeColor.WHITE).get(), 3);
         check("label placed on the side of a straight pipe", useItem(level, player, label, pipePos, Direction.SOUTH)
                 && level.getBlockState(labelPos).getBlock() == CreatePipeSigns.PIPE_LABELS.get(DyeColor.WHITE).get()
-                && level.getBlockState(labelPos).getValue(WallSignBlock.FACING) == Direction.SOUTH);
+                && level.getBlockState(labelPos).getValue(PipeLabelBlock.FACING) == Direction.SOUTH);
         check("label item consumed", label.getCount() == 2);
         check("label has a sign block entity", level.getBlockEntity(labelPos) instanceof SignBlockEntity);
 
@@ -125,11 +125,23 @@ public class LogicTest {
         BlockState recoloured = level.getBlockState(labelPos);
         check("sneaking + dye recolours the board", sneak.isCanceled()
                 && recoloured.getBlock() == CreatePipeSigns.PIPE_LABELS.get(DyeColor.ORANGE).get()
-                && recoloured.getValue(WallSignBlock.FACING) == Direction.SOUTH);
+                && recoloured.getValue(PipeLabelBlock.FACING) == Direction.SOUTH);
         check("recolouring keeps the text",
                 level.getBlockEntity(labelPos) instanceof SignBlockEntity s2 && s2.getFrontText().getMessage(0, false).getString().equals("WATER"));
         check("recolouring consumed one dye", dye.getCount() == 1);
         player.setShiftKeyDown(false);
+
+        // --- labels on top and below the pipe, like the arrow signs
+        for (Direction side : new Direction[]{Direction.UP, Direction.DOWN, Direction.NORTH}) {
+            BlockPos at = pipePos.relative(side);
+            ItemStack extra = new ItemStack(CreatePipeSigns.PIPE_LABEL_ITEMS.get(DyeColor.WHITE).get(), 1);
+            boolean placed = useItem(level, player, extra, pipePos, side);
+            BlockState st = level.getBlockState(at);
+            check("label placed on the " + side + " side of the pipe", placed
+                    && st.getBlock() == CreatePipeSigns.PIPE_LABELS.get(DyeColor.WHITE).get() && st.getValue(PipeLabelBlock.FACING) == side
+                    && level.getBlockEntity(at) instanceof SignBlockEntity);
+            level.removeBlock(at, false);
+        }
 
         // --- breaking drops the right item, losing the pipe removes the label
         level.destroyBlock(labelPos, true);
