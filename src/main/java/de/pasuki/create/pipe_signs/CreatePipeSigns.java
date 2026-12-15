@@ -11,6 +11,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
@@ -26,7 +28,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -39,6 +40,7 @@ public class CreatePipeSigns {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
     /** Registry name of the label in a colour: white keeps the plain name. */
     public static String labelName(DyeColor color) {
         return color == DyeColor.WHITE ? "pipe_label" : color.getName() + "_pipe_label";
@@ -62,6 +64,10 @@ public class CreatePipeSigns {
         }
     }
 
+    public static final java.util.function.Supplier<BlockEntityType<PipeLabelBlockEntity>> PIPE_LABEL_ENTITY = BLOCK_ENTITIES.register("pipe_label",
+            () -> BlockEntityType.Builder.of(PipeLabelBlockEntity::new,
+                    PIPE_LABELS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
     public static final DeferredBlock<PipeSignBlock> PIPE_SIGN = BLOCKS.register("pipe_sign",
             () -> new PipeSignBlock(BlockBehaviour.Properties.of().noOcclusion().noCollission()
                     .strength(0.5F).sound(SoundType.COPPER)));
@@ -71,8 +77,8 @@ public class CreatePipeSigns {
     public CreatePipeSigns(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
+        BLOCK_ENTITIES.register(modEventBus);
         modEventBus.addListener(this::addToCreativeTab);
-        modEventBus.addListener((BlockEntityTypeAddBlocksEvent e) -> PIPE_LABELS.values().forEach(b -> e.modify(BlockEntityType.SIGN, b.get())));
         NeoForge.EVENT_BUS.addListener(this::onRightClickBlock);
         registerDevHelper("pipesigns.logictest", "LogicTest");
         registerDevHelper("pipesigns.selftest", "SelfTest");

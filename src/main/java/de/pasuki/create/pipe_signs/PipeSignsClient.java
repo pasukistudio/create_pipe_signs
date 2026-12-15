@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
 /**
@@ -28,5 +29,10 @@ public class PipeSignsClient {
                 return -1;
             return sign.getValue(PipeSignBlock.COLOR).getTextureDiffuseColor();
         }, AllBlocks.FLUID_PIPE.get(), AllBlocks.GLASS_FLUID_PIPE.get());
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(CreatePipeSigns.PIPE_LABEL_ENTITY.get(), PipeLabelRenderer::new);
     }
 }

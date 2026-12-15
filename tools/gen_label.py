@@ -47,7 +47,7 @@ for c, (rgb, e, g) in COLORS.items():
         (0, 0, 0, 0) if y < 4 or y > 11 else (BORDER if (x in (0, 15) or y in (4, 11)) else BOARD))
     json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"create_pipe_signs:item/{n}"}}, open(A + f"models/item/{n}.json", "w"))
     json.dump({"textures": {"particle": f"create_pipe_signs:entity/signs/label_{c}", "edge": f"create_pipe_signs:entity/signs/label_{c}"},
-               "elements": [peg(3), peg(11)]}, open(A + f"models/block/{n}.json", "w"))
+               "elements": []}, open(A + f"models/block/{n}.json", "w"))
     variants = {}
     for f, y in rot.items():
         for w in ("true", "false"):
