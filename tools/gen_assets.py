@@ -68,8 +68,18 @@ SYMBOLS = {
     "radioactive": union(disc(0.5, 0.5, 0.075), *[sector(0.5, 0.5, 0.15, 0.4, a - 30, a + 30) for a in (90, 210, 330)]),
     "biohazard": union(*[ring(0.5 + 0.17 * math.cos(math.radians(a)), 0.5 - 0.17 * math.sin(math.radians(a)), 0.13, 0.2) for a in (90, 210, 330)],
                        ring(0.5, 0.5, 0.0, 0.06)),
-    "corrosive": union(tube(0.18, 0.12, 0.38, 0.42), tube(0.82, 0.12, 0.62, 0.42), drop(0.3, 0.6, 0.075), drop(0.7, 0.6, 0.075),
-                       rect(0.14, 0.78, 0.86, 0.86)),
+    "corrosive": union(
+        # left tube pours onto a bar whose top is being eaten away (spikes)
+        bar(0.40, 0.08, 0.12, 0.20, 0.055), bar(0.15, 0.17, 0.10, 0.20, 0.075),
+        drop(0.13, 0.36, 0.04), drop(0.25, 0.46, 0.04),
+        rect(0.04, 0.78, 0.48, 0.88), poly([(0.10, 0.78), (0.14, 0.60), (0.18, 0.78)]), poly([(0.24, 0.78), (0.29, 0.56), (0.34, 0.78)]),
+        poly([(0.37, 0.78), (0.40, 0.64), (0.44, 0.78)]),
+        # right tube pours onto a hand: palm, four fingers and a thumb
+        bar(0.60, 0.08, 0.88, 0.20, 0.055), bar(0.85, 0.17, 0.90, 0.20, 0.075),
+        drop(0.87, 0.36, 0.04), drop(0.75, 0.46, 0.04),
+        rect(0.58, 0.72, 0.90, 0.84), rect(0.90, 0.80, 0.97, 0.90),
+        rect(0.58, 0.60, 0.64, 0.73), rect(0.66, 0.56, 0.72, 0.73), rect(0.74, 0.57, 0.80, 0.73), rect(0.82, 0.61, 0.88, 0.73),
+        bar(0.58, 0.80, 0.50, 0.66, 0.035)),
     "toxic": union(minus(union(disc(0.5, 0.38, 0.24), rect(0.38, 0.5, 0.62, 0.66)), disc(0.41, 0.4, 0.06), disc(0.59, 0.4, 0.06),
                          poly([(0.5, 0.46), (0.46, 0.54), (0.54, 0.54)]), rect(0.45, 0.6, 0.465, 0.67), rect(0.535, 0.6, 0.55, 0.67)),
                    bar(0.14, 0.7, 0.86, 0.94, 0.04), bar(0.86, 0.7, 0.14, 0.94, 0.04)),
@@ -82,9 +92,9 @@ SYMBOLS = {
         rect(0.465, 0.38, 0.535, 0.62), disc(0.5, 0.7, 0.04)),
     "voltage": poly([(0.58, 0.04), (0.24, 0.56), (0.46, 0.56), (0.38, 0.96), (0.76, 0.4), (0.53, 0.4)]),
 }
-def symbol_pixel(shape):
+def symbol_pixel(shape, n=64):
     def px(x, y):
-        hits = sum(shape((x + (i + .5) / 4) / S, (y + (j + .5) / 4) / S) for i in range(4) for j in range(4))
+        hits = sum(shape((x + (i + .5) / 4) / n, (y + (j + .5) / 4) / n) for i in range(4) for j in range(4))
         return INK if hits >= 8 else BG
     return px
 THICKEN = {"corrosive": 3, "explosive": 3}   # thin line art gets a bit heavier
@@ -117,7 +127,7 @@ for name, shape in SYMBOLS.items():
     if os.path.exists(f"tools/sources/{name}.png"):
         from_source(name)
     else:
-        png(A + f"textures/block/pipe_sign_{name}.png", S, S, symbol_pixel(shape))
+        png(A + f"textures/block/pipe_sign_{name}.png", 64, 64, symbol_pixel(shape))
 
 # models: plate on the UP side of a pipe running along Z; the arrow in the texture points north.
 base = {"north": 0, "east": 90, "south": 180, "west": 270}   # arrow direction -> uv rotation
