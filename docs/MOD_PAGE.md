@@ -49,6 +49,8 @@ Everything is in its own creative tab, **Create: Pipe Signs**.
 ### Notes
 Early release. Works on Create's normal and glass fluid pipes. Create is not available for Minecraft 26.x, so there is no newer version yet.
 
+Hazard symbols: public-domain pictograms from Wikimedia Commons (credits in the source repository, docs/CREDITS.md).
+
 Modpacks: allowed. Licence: MIT. Source: https://github.com/pasukistudio/create_pipe_signs
 
 ## Settings for the page
