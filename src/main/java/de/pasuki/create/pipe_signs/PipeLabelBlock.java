@@ -84,7 +84,24 @@ public class PipeLabelBlock extends SignBlock {
         Direction facing = state.getValue(FACING);
         BlockState pipe = level.getBlockState(pos.relative(facing.getOpposite()));
         Direction.Axis axis = FluidPropagator.getStraightPipeAxis(pipe);
-        return axis != null && axis != facing.getAxis();
+        if (axis == null || axis == facing.getAxis())
+            return false;
+        // the arrow sign on the same side of the pipe would overlap the board
+        BlockPos pipePos = pos.relative(facing.getOpposite());
+        BlockState arrow = PipeLinks.arrowOn(level, pipePos);
+        return arrow == null || arrow.getValue(PipeSignBlock.FACING) != facing;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        PipeLinks.refresh(level, pos.relative(state.getValue(FACING).getOpposite()));
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        PipeLinks.refresh(level, pos.relative(state.getValue(FACING).getOpposite()));
     }
 
     @Nullable

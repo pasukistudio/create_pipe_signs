@@ -60,6 +60,11 @@ public class PipeSignItem extends BlockItem {
                 return InteractionResult.PASS;
         }
 
+        // A label already covers that side of the pipe.
+        BlockState there = level.getBlockState(pos.relative(face));
+        if (there.getBlock() instanceof PipeLabelBlock && there.getValue(PipeLabelBlock.FACING) == face)
+            return InteractionResult.PASS;
+
         // The arrow points the way the player is looking along the pipe.
         Vec3 look = player != null ? player.getLookAngle() : Vec3.ZERO;
         boolean reversed = look.get(axis) < 0;
@@ -67,7 +72,7 @@ public class PipeSignItem extends BlockItem {
         if (level.isClientSide)
             return InteractionResult.SUCCESS;
 
-        BlockState sign = getBlock().stateFor(face, axis, reversed, DyeColor.WHITE);
+        BlockState sign = getBlock().stateFor(face, axis, reversed, DyeColor.WHITE).setValue(PipeSignBlock.STACKED, PipeLinks.hasLabel(level, pos));
         bracket.applyBracket(sign);
         level.playSound(null, pos, sign.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.75F, 1.0F);
         if (player == null || !player.isCreative())

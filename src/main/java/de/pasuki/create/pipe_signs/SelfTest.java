@@ -38,7 +38,7 @@ public class SelfTest {
     private static void sign(ServerLevel level, BlockPos pos, Direction face, Direction.Axis axis, boolean rev, DyeColor color) {
         BracketedBlockEntityBehaviour b = BlockEntityBehaviour.get(level, pos, BracketedBlockEntityBehaviour.TYPE);
         if (b != null)
-            b.applyBracket(CreatePipeSigns.PIPE_SIGN.get().stateFor(face, axis, rev, color));
+            b.applyBracket(CreatePipeSigns.PIPE_SIGN.get().stateFor(face, axis, rev, color).setValue(PipeSignBlock.STACKED, PipeLinks.hasLabel(level, pos)));
     }
 
     @SubscribeEvent
@@ -81,7 +81,7 @@ public class SelfTest {
         String[][] t4 = {{"TOP", "line 2"}, {"BOTTOM", "line 2"}, {"FRONT", "line 2"}, {"BACK", "line 2"}};
         Direction[] faces = {Direction.UP, Direction.DOWN, Direction.SOUTH, Direction.NORTH};
         DyeColor[] c4 = {DyeColor.WHITE, DyeColor.ORANGE, DyeColor.LIME, DyeColor.BLUE};
-        for (int x = -3; x <= 3; x++)
+        for (int x = -3; x <= 5; x++)
             level.setBlock(new BlockPos(x, 121, -3), pipe(Direction.Axis.X), 3);
         for (int i = 0; i < 4; i++) {
             BlockPos lp = new BlockPos(-2 + i * 2, 121, -3).relative(faces[i]);
@@ -89,12 +89,15 @@ public class SelfTest {
             if (level.getBlockEntity(lp) instanceof SignBlockEntity sbe)
                 sbe.setText(new SignText().setMessage(0, Component.literal(t4[i][0])).setMessage(1, Component.literal(t4[i][1])), true);
         }
+        // an arrow on the same pipe as each label (they form one unit)
+        for (int i = 0; i < 4; i++)
+            sign(level, new BlockPos(-2 + i * 2, 121, -3), i == 0 ? Direction.SOUTH : Direction.UP, Direction.Axis.X, i % 2 == 1, new DyeColor[]{DyeColor.RED, DyeColor.YELLOW, DyeColor.PURPLE, DyeColor.CYAN}[i]);
         for (int i = 0; i < 3; i++)
             level.setBlock(new BlockPos(-6, 120 + i, -3), pipe(Direction.Axis.Y), 3);
-        BlockPos vl = new BlockPos(-6, 121, -2);
-        level.setBlock(vl, CreatePipeSigns.PIPE_LABELS.get(DyeColor.RED).get().defaultBlockState().setValue(PipeLabelBlock.FACING, Direction.SOUTH), 3);
+        BlockPos vl = new BlockPos(-5, 121, -3);
+        level.setBlock(vl, CreatePipeSigns.PIPE_LABELS.get(DyeColor.RED).get().defaultBlockState().setValue(PipeLabelBlock.FACING, Direction.EAST), 3);
         if (level.getBlockEntity(vl) instanceof SignBlockEntity sbe)
             sbe.setText(new SignText().setMessage(0, Component.literal("VERT")).setMessage(1, Component.literal("line 2")), true);
-        player.teleportTo(level, 0.3, 122.7, 1.6, 172f, 28f);
+        player.teleportTo(level, 0.6, 123.4, 0.2, 180f, 40f);
     }
 }

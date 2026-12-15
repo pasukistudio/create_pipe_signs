@@ -82,6 +82,7 @@ public class LogicTest {
         player.setPos(0.5, 130, 0.5);
         player.setYRot(-90f); // looking east (+x)
         BlockPos pipePos = new BlockPos(0, 120, 0);
+        level.setBlock(pipePos, Blocks.AIR.defaultBlockState(), 3); // the test world is saved: start without leftovers
         BlockPos labelPos = pipePos.south();
         level.setBlock(pipePos, pipe(Direction.Axis.X), 3);
 
@@ -171,6 +172,15 @@ public class LogicTest {
         BlockState flipped = b.getBracket().rotate(net.minecraft.world.level.block.Rotation.CLOCKWISE_90);
         check("wrench rotation flips the arrow", flipped.getValue(PipeSignBlock.REVERSED));
         check("a second sign is refused while one is present", !useItem(level, player, new ItemStack(CreatePipeSigns.PIPE_SIGN_ITEM.get()), pipePos, Direction.UP));
+
+        // --- arrow and label on the same pipe form one unit
+        check("arrow alone is not stacked", !b.getBracket().getValue(PipeSignBlock.STACKED));
+        BlockPos sideLabel = pipePos.south();
+        check("label on the same pipe placed", useItem(level, player, new ItemStack(CreatePipeSigns.PIPE_LABEL_ITEMS.get(DyeColor.CYAN).get()), pipePos, Direction.SOUTH));
+        check("the arrow becomes a plate on the label's ring", b.getBracket().getValue(PipeSignBlock.STACKED));
+        check("label refused where the arrow sits", !useItem(level, player, new ItemStack(CreatePipeSigns.PIPE_LABEL_ITEMS.get(DyeColor.CYAN).get()), pipePos, Direction.UP));
+        level.destroyBlock(sideLabel, false);
+        check("arrow is back to its own ring after the label is gone", !b.getBracket().getValue(PipeSignBlock.STACKED));
 
         // --- recipes
         var recipes = level.getServer().getRecipeManager();

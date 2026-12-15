@@ -35,6 +35,8 @@ public class PipeLabelRenderer implements BlockEntityRenderer<SignBlockEntity> {
     private static final float TEXT_SCALE = 0.010416667F;
 
     private final Font font;
+    /** The world's "up" in the local frame: every plate is lit like a top face, so all sides look equally bright. */
+    private static float lightX, lightY, lightZ = 1;
 
     public PipeLabelRenderer(BlockEntityRendererProvider.Context context) {
         this.font = context.getFont();
@@ -69,6 +71,9 @@ public class PipeLabelRenderer implements BlockEntityRenderer<SignBlockEntity> {
         float bandHalf = axisIsX ? 0.5F : 0.25F;    // how far the ring reaches along the pipe
         float boardHalfY = axisIsX ? HALF : 0.25F;
 
+        lightX = r.y;
+        lightY = u.y;
+        lightZ = n.y;
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
         pose.mulPose(new Quaternionf().setFromNormalized(new Matrix3f(r.x, r.y, r.z, u.x, u.y, u.z, n.x, n.y, n.z)));
@@ -129,7 +134,7 @@ public class PipeLabelRenderer implements BlockEntityRenderer<SignBlockEntity> {
     // the sign texture is 64x32; the board area is x 2..26, y 2..14, edge colour at (0,0)
     private static void box(VertexConsumer vc, PoseStack.Pose p, float x0, float y0, float z0, float x1, float y1, float z1,
                             boolean board, int light, int overlay) {
-        float eu = 0.75F / 64F, ev = 0.75F / 32F;
+        float eu = 6.5F / 64F, ev = 6.5F / 32F;   // a plain board-coloured pixel
         // front (+z)
         if (board)
             quad(vc, p, x0, y0, x1, y1, z1, 0, 0, 1, 2F / 64F, 14F / 32F, 26F / 64F, 2F / 32F, light, overlay, true);
@@ -156,6 +161,6 @@ public class PipeLabelRenderer implements BlockEntityRenderer<SignBlockEntity> {
     }
 
     private static void vertex(VertexConsumer vc, PoseStack.Pose p, float x, float y, float z, float u, float v, float nx, float ny, float nz, int light, int overlay) {
-        vc.addVertex(p, x, y, z).setColor(-1).setUv(u, v).setOverlay(overlay).setLight(light).setNormal(p, nx, ny, nz);
+        vc.addVertex(p, x, y, z).setColor(-1).setUv(u, v).setOverlay(overlay).setLight(light).setNormal(p, lightX, lightY, lightZ);   // same lighting on every plate
     }
 }

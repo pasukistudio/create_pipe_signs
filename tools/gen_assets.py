@@ -31,15 +31,19 @@ for b, r in base.items():
     up = {"uv": [0, 0, 16, 16], "texture": "#sign", "tintindex": 0}
     if r: up["rotation"] = r
     side = {"uv": [0, 15, 16, 16], "texture": "#sign", "tintindex": 0}
-    # a closed ring around the pipe (core is 4..12, plates 0.4 px thick): arrow plate on top, plain plates on the other three sides
-    strap = {"uv": [0, 15, 16, 16], "texture": "#sign", "tintindex": 0}
-    all_side = {d: strap for d in ("up", "down", "north", "south", "east", "west")}
+    # plates are 0.4 px thick, all faces unshaded and plain so the ring is one even colour
+    plain = {"uv": [1, 1, 1.5, 1.5], "texture": "#sign", "tintindex": 0}
+    up["shade"] = False
+    plain["shade"] = False
+    all_side = {d: plain for d in ("up", "down", "north", "south", "east", "west")}
     def box(x0, y0, x1, y1, faces):
         return {"from": [x0, y0, 4], "to": [x1, y1, 12], "faces": faces}
-    m = {"textures": {"particle": "create_pipe_signs:block/pipe_sign", "sign": "create_pipe_signs:block/pipe_sign"},
-         "elements": [box(3.6, 12, 12.4, 12.4, {"up": up, "down": strap, "north": strap, "south": strap, "east": strap, "west": strap}),
-                      box(3.6, 3.6, 12.4, 4, all_side),
-                      box(3.6, 4, 4, 12, all_side), box(12, 4, 12.4, 12, all_side)]}
+    tex = {"particle": "create_pipe_signs:block/pipe_sign", "sign": "create_pipe_signs:block/pipe_sign"}
+    top = lambda y0: box(3.6, y0, 12.4, y0 + 0.4, {"up": up, "down": plain, "north": plain, "south": plain, "east": plain, "west": plain})
+    # alone: a closed ring around the pipe (core is 4..12), the arrow plate on top
+    m = {"ambientocclusion": False, "textures": tex, "elements": [top(12), box(3.6, 3.6, 12.4, 4, all_side), box(3.6, 4, 4, 12, all_side), box(12, 4, 12.4, 12, all_side)]}
+    # with a label on the pipe: only the arrow plate, lying on the label's ring
+    json.dump({"ambientocclusion": False, "textures": tex, "elements": [top(12.4)]}, open(A + f"models/block/pipe_sign_stacked_{b}.json", "w"))
     json.dump(m, open(A + f"models/block/pipe_sign_{b}.json", "w"))
 
 # blockstate: full variant keys (partial keys are not supported). Minecraft applies x first, then y.
@@ -73,6 +77,7 @@ for face in ["up", "down", "north", "south", "east", "west"]:
             if y: ap["y"] = y
             for c in COLORS:
                 for t in ("pipe", "cog", "shaft"):
-                    variants[f"axis_along_first={flag},color={c},facing={face},reversed={str(rev).lower()},type={t}"] = ap
+                    variants[f"axis_along_first={flag},color={c},facing={face},reversed={str(rev).lower()},type={t},stacked=false"] = ap
+                    variants[f"axis_along_first={flag},color={c},facing={face},reversed={str(rev).lower()},type={t},stacked=true"] = dict(ap, model=ap["model"].replace("pipe_sign_", "pipe_sign_stacked_"))
 json.dump({"variants": variants}, open(A + "blockstates/pipe_sign.json", "w"), separators=(",", ":"))
 print(len(variants), "variants")
