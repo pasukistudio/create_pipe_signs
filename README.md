@@ -6,10 +6,10 @@ A [Create](https://modrinth.com/mod/create) add-on for marking fluid pipes: **co
 
 ## Features
 
-- **Pipe Arrow Sign** – a small plate that sits on a straight pipe and points along it. Dye it in any of the 16 colours. The arrow points the way you were looking when you placed it; a wrench flips it.
-- **Pipe Label** – a vanilla-style sign (several lines, dyed or glowing text, the usual editing screen) that hangs next to a straight pipe. It is twice as wide as an arrow sign.
-- Works on Create's normal and glass fluid pipes.
-- English and German translations.
+- **Pipe Arrow Sign** – a thin plate that wraps around a straight pipe and points along it. Dye it in any of the 16 colours. It goes on the side you click and points the way you were looking; a wrench flips it.
+- **Pipe Label** – a vanilla-style sign (several lines, dyed or glowing text, the usual editing screen) that wraps around a straight pipe on any side: top, bottom, left or right. On vertical pipes the board stands upright and the text runs along the pipe.
+- An arrow sign and a label on the same pipe form one unit (the arrow sits on the label's ring); they cannot share a side.
+- Own creative tab, works on Create's normal and glass fluid pipes, English and German translations.
 
 ## How to use
 
@@ -18,13 +18,15 @@ A [Create](https://modrinth.com/mod/create) add-on for marking fluid pipes: **co
 | Place an arrow sign | Right-click a straight pipe with the sign. It goes on the side you click, pointing the way you look. |
 | Colour an arrow sign | Right-click it with a dye. |
 | Flip an arrow | Right-click it with a wrench. |
-| Place a label | Right-click the side of a straight pipe with the label, then type your text. |
+| Place a label | Right-click the side, top or bottom of a straight pipe with the label, then type your text. |
 | Colour the label's board | Sneak and right-click it with a dye. |
 | Colour the label's text | Right-click it with a dye (vanilla behaviour). |
 
-A label needs a straight pipe behind it and only goes on the side of the pipe, not at its ends, top or bottom. If the pipe is removed the label drops.
+A label needs a straight pipe behind it and does not go on the pipe's ends. If the pipe is removed the label drops.
 
 ## Crafting
+
+![Pipe Label](docs/gifs/recipe_pipe_label.gif) ![Pipe Arrow Sign](docs/gifs/recipe_pipe_sign.gif) ![Dye a label](docs/gifs/recipe_dye_label.gif)
 
 | Result | Recipe |
 |---|---|
