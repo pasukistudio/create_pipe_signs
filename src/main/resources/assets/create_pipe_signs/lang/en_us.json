@@ -10,7 +10,6 @@
  "symbol.create_pipe_signs.flammable": "Flammable",
  "symbol.create_pipe_signs.explosive": "Explosive",
  "symbol.create_pipe_signs.warning": "Warning",
- "symbol.create_pipe_signs.voltage": "High voltage",
  "block.create_pipe_signs.pipe_label": "Pipe Label",
  "item.create_pipe_signs.pipe_label": "Pipe Label",
  "block.create_pipe_signs.orange_pipe_label": "Orange Pipe Label",

@@ -11,8 +11,7 @@ public enum PipeSymbol implements StringRepresentable {
     TOXIC("toxic"),
     FLAMMABLE("flammable"),
     EXPLOSIVE("explosive"),
-    WARNING("warning"),
-    VOLTAGE("voltage");
+    WARNING("warning");
 
     private final String id;
 

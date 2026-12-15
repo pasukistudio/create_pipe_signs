@@ -10,7 +10,6 @@
  "symbol.create_pipe_signs.flammable": "Entzündlich",
  "symbol.create_pipe_signs.explosive": "Explosionsgefährlich",
  "symbol.create_pipe_signs.warning": "Warnung",
- "symbol.create_pipe_signs.voltage": "Hochspannung",
  "block.create_pipe_signs.pipe_label": "Rohrbeschriftung",
  "item.create_pipe_signs.pipe_label": "Rohrbeschriftung",
  "block.create_pipe_signs.orange_pipe_label": "Orange Rohrbeschriftung",

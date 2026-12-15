@@ -184,7 +184,7 @@ public class LogicTest {
         rightClick(player, pipePos, Direction.UP);
         rightClick(player, pipePos, Direction.UP);
         player.setShiftKeyDown(false);
-        check("sneaking switches backwards (wraps to the last symbol)", b.getBracket().getValue(PipeSignBlock.SYMBOL) == PipeSymbol.VOLTAGE);
+        check("sneaking switches backwards (wraps to the last symbol)", b.getBracket().getValue(PipeSignBlock.SYMBOL) == PipeSymbol.WARNING);
         for (int i = 0; i < 1; i++) rightClick(player, pipePos, Direction.UP);
         check("and forward again wraps to the arrow", b.getBracket().getValue(PipeSignBlock.SYMBOL) == PipeSymbol.ARROW);
         for (PipeSymbol sym : PipeSymbol.values())

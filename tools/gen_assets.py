@@ -90,7 +90,6 @@ SYMBOLS = {
                      poly([(0.5, 0.22), (0.83, 0.8), (0.17, 0.8)]), ) if False else union(
         minus(poly([(0.5, 0.06), (0.95, 0.88), (0.05, 0.88)]), poly([(0.5, 0.22), (0.82, 0.8), (0.18, 0.8)])),
         rect(0.465, 0.38, 0.535, 0.62), disc(0.5, 0.7, 0.04)),
-    "voltage": poly([(0.58, 0.04), (0.24, 0.56), (0.46, 0.56), (0.38, 0.96), (0.76, 0.4), (0.53, 0.4)]),
 }
 def symbol_pixel(shape, n=64):
     def px(x, y):
@@ -98,7 +97,9 @@ def symbol_pixel(shape, n=64):
         return INK if hits >= 8 else BG
     return px
 THICKEN = {}   # thin line art gets a bit heavier
-SRC_OPTS = {"corrosive": dict(size=256, margin=0.03, red=True)}   # detailed picture: bigger texture, keep the red diamond as ink
+GHS = dict(size=256, margin=0.03, red=True)   # UN GHS pictograms keep their diamond (the red border becomes dark ink)
+SRC_OPTS = {"corrosive": GHS, "toxic": GHS, "flammable": GHS, "explosive": GHS, "warning": GHS,
+            "radioactive": dict(size=256, margin=0.06), "biohazard": dict(size=256, margin=0.06)}
 def from_source(name, size=64, margin=0.08, red=False):
     """Public-domain picture (tools/sources/<name>.png, see docs/CREDITS.md) -> dark ink on the light plate."""
     from PIL import Image

@@ -10,7 +10,7 @@ A [Create](https://modrinth.com/mod/create) add-on for marking fluid pipes: **co
 
 - **Pipe Arrow Sign** – a thin plate that wraps around a straight pipe and points along it. Dye it in any of the 16 colours. It goes on the side you click and points the way you were looking; a wrench flips it.
 - **Pipe Label** – a vanilla-style sign (several lines, dyed or glowing text, the usual editing screen) that wraps around a straight pipe on any side: top, bottom, left or right. On vertical pipes the board stands upright and the text runs along the pipe.
-- **Hazard symbols:** the arrow plate can show radioactive, biohazard, corrosive, toxic, flammable, explosive, warning or high-voltage instead of the arrow.
+- **Hazard symbols:** the arrow plate can show radioactive, biohazard, corrosive, toxic, flammable, explosive or warning instead of the arrow.
 - An arrow sign and a label on the same pipe form one unit (the arrow sits on the label's ring); they cannot share a side.
 - Own creative tab, works on Create's normal and glass fluid pipes, English and German translations.
 

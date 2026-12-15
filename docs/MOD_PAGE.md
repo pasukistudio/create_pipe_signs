@@ -16,7 +16,7 @@ A thin plate that wraps around a straight pipe and points along it.
 - 16 dye colours – right-click with a dye
 - place it on any side of the pipe; the arrow points the way you were looking, flip it with a wrench
 - one sign per pipe
-- **hazard symbols:** right-click a placed sign with another arrow sign to switch the picture – radioactive, biohazard, corrosive, toxic, flammable, explosive, warning, high voltage (sneak goes back)
+- **hazard symbols:** right-click a placed sign with another arrow sign to switch the picture – radioactive, biohazard, corrosive, toxic, flammable, explosive, warning (sneak goes back)
 
 ![Hazard symbols](GALLERY_SYMBOLS)
 

@@ -33,7 +33,7 @@ def dark(col, f): return (int(col[0] * f), int(col[1] * f), int(col[2] * f), 255
 en, de = {"itemGroup.create_pipe_signs": "Create: Pipe Signs", "block.create_pipe_signs.pipe_sign": "Pipe Arrow Sign", "item.create_pipe_signs.pipe_sign": "Pipe Arrow Sign"},          {"itemGroup.create_pipe_signs": "Create: Pipe Signs", "block.create_pipe_signs.pipe_sign": "Rohr-Pfeilschild", "item.create_pipe_signs.pipe_sign": "Rohr-Pfeilschild"}
 SYM = {"arrow": ("Flow arrow", "Fließrichtung"), "radioactive": ("Radioactive", "Radioaktiv"), "biohazard": ("Biohazard", "Biogefahr"),
        "corrosive": ("Corrosive", "Ätzend"), "toxic": ("Toxic", "Giftig"), "flammable": ("Flammable", "Entzündlich"),
-       "explosive": ("Explosive", "Explosionsgefährlich"), "warning": ("Warning", "Warnung"), "voltage": ("High voltage", "Hochspannung")}
+       "explosive": ("Explosive", "Explosionsgefährlich"), "warning": ("Warning", "Warnung")}
 for k, (e_, g_) in SYM.items():
     en["symbol.create_pipe_signs." + k] = e_
     de["symbol.create_pipe_signs." + k] = g_
