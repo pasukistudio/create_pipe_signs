@@ -60,11 +60,21 @@ for b, r in base.items():
         return bars
     tex = {"particle": "create_pipe_signs:block/pipe_sign", "sign": "create_pipe_signs:block/pipe_sign", "plain": "create_pipe_signs:block/pipe_sign_plain"}
     top = lambda y0: box(3.6, y0, 4, 12.4, y0 + 0.4, 12, faces(up=up))
+    SWAP = {'north': 'west', 'west': 'north', 'south': 'east', 'east': 'south'}
+    def along(elements):
+        """The ring is built around a pipe running along z; for east/west arrows the pipe runs along x."""
+        if b in ('north', 'south'):
+            return elements
+        out_ = []
+        for e in elements:
+            f, t = e['from'], e['to']
+            out_.append({'from': [f[2], f[1], f[0]], 'to': [t[2], t[1], t[0]], 'faces': {SWAP.get(k, k): v for k, v in e['faces'].items()}})
+        return out_
     # alone: a closed ring around the pipe (core is 4..12), the arrow plate on top
-    m = {"ambientocclusion": False, "textures": tex, "elements": [top(12), box(3.6, 3.6, 4, 12.4, 4, 12, faces()),
-         box(3.6, 4, 4, 4, 12, 12, faces()), box(12, 4, 4, 12.4, 12, 12, faces())] + frame(3.6, 3.6, 4, 12.4, 12.4, 12)}
+    m = {"ambientocclusion": False, "textures": tex, "elements": along([top(12), box(3.6, 3.6, 4, 12.4, 4, 12, faces()),
+         box(3.6, 4, 4, 4, 12, 12, faces()), box(12, 4, 4, 12.4, 12, 12, faces())] + frame(3.6, 3.6, 4, 12.4, 12.4, 12))}
     # with a label on the pipe: only the arrow plate, lying on the label's ring, with its own frame
-    json.dump({"ambientocclusion": False, "textures": tex, "elements": [top(12.4)] + frame(3.6, 12.4, 4, 12.4, 12.8, 12)},
+    json.dump({"ambientocclusion": False, "textures": tex, "elements": along([top(12.4)] + frame(3.6, 12.4, 4, 12.4, 12.8, 12))},
               open(A + f"models/block/pipe_sign_stacked_{b}.json", "w"))
     json.dump(m, open(A + f"models/block/pipe_sign_{b}.json", "w"))
 
