@@ -108,6 +108,6 @@ public class SelfTest {
             if (b != null)
                 b.applyBracket(CreatePipeSigns.PIPE_SIGN.get().stateFor(Direction.UP, Direction.Axis.X, false, symColors[i]).setValue(PipeSignBlock.SYMBOL, symbols[i]));
         }
-        player.teleportTo(level, 0.5, 122.6, 4.6, 180f, 32f);
+        player.teleportTo(level, -0.5, 123.6, 1.9, 180f, 85f);
     }
 }

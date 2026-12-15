@@ -87,8 +87,37 @@ def symbol_pixel(shape):
         hits = sum(shape((x + (i + .5) / 4) / S, (y + (j + .5) / 4) / S) for i in range(4) for j in range(4))
         return INK if hits >= 8 else BG
     return px
+THICKEN = {"corrosive": 3, "explosive": 3}   # thin line art gets a bit heavier
+def from_source(name, size=64, margin=0.08):
+    """Public-domain picture (tools/sources/<name>.png, see docs/CREDITS.md) -> dark ink on the light plate."""
+    from PIL import Image
+    im = Image.open(f"tools/sources/{name}.png").convert("RGBA")
+    white = Image.new("RGBA", im.size, (255, 255, 255, 255)); white.alpha_composite(im)
+    rgb = white.convert("RGB")
+    # ink = pixels that are dark in every channel (this drops the red border of the GHS diamonds and the yellow of the triangle)
+    mask = Image.new("L", im.size, 0)
+    mask.putdata([255 if max(px) < 95 else 0 for px in rgb.getdata()])
+    if name in THICKEN:
+        from PIL import ImageFilter
+        mask = mask.filter(ImageFilter.MaxFilter(THICKEN[name]))
+    box = mask.getbbox()
+    mask = mask.crop(box)
+    inner = int(size * (1 - 2 * margin))
+    k = min(inner / mask.width, inner / mask.height)
+    mask = mask.resize((max(1, round(mask.width * k)), max(1, round(mask.height * k))), Image.LANCZOS)
+    canvas = Image.new("L", (size, size), 0)
+    canvas.paste(mask, ((size - mask.width) // 2, (size - mask.height) // 2))
+    cov = canvas.load()
+    def px(x, y):
+        c = max(0.0, min(1.0, (cov[x, y] / 255 - 0.25) / 0.5))
+        return tuple(round(BG[i] + (INK[i] - BG[i]) * c) for i in range(3)) + (255,)
+    png(A + f"textures/block/pipe_sign_{name}.png", size, size, px)
+
 for name, shape in SYMBOLS.items():
-    png(A + f"textures/block/pipe_sign_{name}.png", S, S, symbol_pixel(shape))
+    if os.path.exists(f"tools/sources/{name}.png"):
+        from_source(name)
+    else:
+        png(A + f"textures/block/pipe_sign_{name}.png", S, S, symbol_pixel(shape))
 
 # models: plate on the UP side of a pipe running along Z; the arrow in the texture points north.
 base = {"north": 0, "east": 90, "south": 180, "west": 270}   # arrow direction -> uv rotation
