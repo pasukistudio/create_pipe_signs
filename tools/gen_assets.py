@@ -16,13 +16,11 @@ def png(path, w, h, px):
 BG, BORDER, INK = (235, 235, 235, 255), (110, 110, 110, 255), (25, 25, 25, 255)
 S = 32
 def arrow(x, y):   # arrow pointing up, white plate (tinted at runtime)
-    if x in (0, S - 1) or y in (0, S - 1):
-        return BORDER
     head = 5 <= y <= 15 and abs(x - 15.5) <= (y - 5) + 0.5
     shaft = 15 < y <= 27 and 13 <= x <= 18
     return INK if head or shaft else BG
 png(A + "textures/block/pipe_sign.png", S, S, arrow)
-png(A + "textures/block/pipe_sign_plain.png", S, S, lambda x, y: BORDER if (x in (0, S - 1) or y in (0, S - 1)) else BG)   # same plate without the arrow
+png(A + "textures/block/pipe_sign_plain.png", S, S, lambda x, y: BORDER)   # solid dark colour for the frame
 png(A + "textures/item/pipe_sign.png", 16, 16, lambda x, y: (INK if (x in (0, 15) or y in (0, 15)) else
     (30, 160, 60, 255) if ((3 <= y <= 7 and abs(x - 7.5) <= (y - 3) + .5) or (7 < y <= 12 and 6 <= x <= 9)) else BG))
 
@@ -32,24 +30,42 @@ for b, r in base.items():
     up = {"uv": [0, 0, 16, 16], "texture": "#sign", "tintindex": 0}
     if r: up["rotation"] = r
     side = {"uv": [0, 15, 16, 16], "texture": "#sign", "tintindex": 0}
-    # plates are 0.4 px thick, unshaded; the outer face of every plate has the same dark outline as the arrow plate
+    # plates are 0.4 px thick, plain and unshaded; a dark frame of thin bars runs along the edges of the ring
     shade = {"shade": False, "tintindex": 0}
     up["shade"] = False
-    plain = dict(uv=[1, 1, 1.5, 1.5], texture="#sign", **shade)          # edges: plain plate colour
-    out = dict(uv=[0, 0, 16, 16], texture="#plain", **shade)             # outer faces: outlined plate
+    plain = dict(uv=[1, 1, 1.5, 1.5], texture="#sign", **shade)
+    dark = dict(uv=[0, 0, 1, 1], texture="#plain", **shade)
     def faces(**over):
         f = {d: plain for d in ("up", "down", "north", "south", "east", "west")}
         f.update(over)
         return f
-    def box(x0, y0, x1, y1, f):
-        return {"from": [x0, y0, 4], "to": [x1, y1, 12], "faces": f}
+    def box(x0, y0, z0, x1, y1, z1, f):
+        return {"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": f}
+    ALLDARK = {d: dark for d in ("up", "down", "north", "south", "east", "west")}
+    def bar(x0, y0, z0, x1, y1, z1):
+        return box(x0, y0, z0, x1, y1, z1, ALLDARK)
+    W, E = 0.5, 0.05   # bar width and how far the bars stand out of the plates (pixels)
+    def frame(x0, y0, z0, x1, y1, z1):
+        """The 12 edges of a box as thin dark bars."""
+        bars = []
+        for yy in ((y0 - E, y0 + W), (y1 - W, y1 + E)):
+            for zz in ((z0 - E, z0 + W), (z1 - W, z1 + E)):
+                bars.append(bar(x0 - E, yy[0], zz[0], x1 + E, yy[1], zz[1]))
+        for xx in ((x0 - E, x0 + W), (x1 - W, x1 + E)):
+            for zz in ((z0 - E, z0 + W), (z1 - W, z1 + E)):
+                bars.append(bar(xx[0], y0 - E, zz[0], xx[1], y1 + E, zz[1]))
+        for xx in ((x0 - E, x0 + W), (x1 - W, x1 + E)):
+            for yy in ((y0 - E, y0 + W), (y1 - W, y1 + E)):
+                bars.append(bar(xx[0], yy[0], z0 - E, xx[1], yy[1], z1 + E))
+        return bars
     tex = {"particle": "create_pipe_signs:block/pipe_sign", "sign": "create_pipe_signs:block/pipe_sign", "plain": "create_pipe_signs:block/pipe_sign_plain"}
-    top = lambda y0: box(3.6, y0, 12.4, y0 + 0.4, faces(up=up))
+    top = lambda y0: box(3.6, y0, 4, 12.4, y0 + 0.4, 12, faces(up=up))
     # alone: a closed ring around the pipe (core is 4..12), the arrow plate on top
-    m = {"ambientocclusion": False, "textures": tex, "elements": [top(12), box(3.6, 3.6, 12.4, 4, faces(down=out)),
-         box(3.6, 4, 4, 12, faces(west=out)), box(12, 4, 12.4, 12, faces(east=out))]}
-    # with a label on the pipe: only the arrow plate, lying on the label's ring
-    json.dump({"ambientocclusion": False, "textures": tex, "elements": [top(12.4)]}, open(A + f"models/block/pipe_sign_stacked_{b}.json", "w"))
+    m = {"ambientocclusion": False, "textures": tex, "elements": [top(12), box(3.6, 3.6, 4, 12.4, 4, 12, faces()),
+         box(3.6, 4, 4, 4, 12, 12, faces()), box(12, 4, 4, 12.4, 12, 12, faces())] + frame(3.6, 3.6, 4, 12.4, 12.4, 12)}
+    # with a label on the pipe: only the arrow plate, lying on the label's ring, with its own frame
+    json.dump({"ambientocclusion": False, "textures": tex, "elements": [top(12.4)] + frame(3.6, 12.4, 4, 12.4, 12.8, 12)},
+              open(A + f"models/block/pipe_sign_stacked_{b}.json", "w"))
     json.dump(m, open(A + f"models/block/pipe_sign_{b}.json", "w"))
 
 # blockstate: full variant keys (partial keys are not supported). Minecraft applies x first, then y.
