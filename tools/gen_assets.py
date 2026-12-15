@@ -22,6 +22,7 @@ def arrow(x, y):   # arrow pointing up, white plate (tinted at runtime)
     shaft = 15 < y <= 27 and 13 <= x <= 18
     return INK if head or shaft else BG
 png(A + "textures/block/pipe_sign.png", S, S, arrow)
+png(A + "textures/block/pipe_sign_plain.png", S, S, lambda x, y: BORDER if (x in (0, S - 1) or y in (0, S - 1)) else BG)   # same plate without the arrow
 png(A + "textures/item/pipe_sign.png", 16, 16, lambda x, y: (INK if (x in (0, 15) or y in (0, 15)) else
     (30, 160, 60, 255) if ((3 <= y <= 7 and abs(x - 7.5) <= (y - 3) + .5) or (7 < y <= 12 and 6 <= x <= 9)) else BG))
 
@@ -31,17 +32,22 @@ for b, r in base.items():
     up = {"uv": [0, 0, 16, 16], "texture": "#sign", "tintindex": 0}
     if r: up["rotation"] = r
     side = {"uv": [0, 15, 16, 16], "texture": "#sign", "tintindex": 0}
-    # plates are 0.4 px thick, all faces unshaded and plain so the ring is one even colour
-    plain = {"uv": [1, 1, 1.5, 1.5], "texture": "#sign", "tintindex": 0}
+    # plates are 0.4 px thick, unshaded; the outer face of every plate has the same dark outline as the arrow plate
+    shade = {"shade": False, "tintindex": 0}
     up["shade"] = False
-    plain["shade"] = False
-    all_side = {d: plain for d in ("up", "down", "north", "south", "east", "west")}
-    def box(x0, y0, x1, y1, faces):
-        return {"from": [x0, y0, 4], "to": [x1, y1, 12], "faces": faces}
-    tex = {"particle": "create_pipe_signs:block/pipe_sign", "sign": "create_pipe_signs:block/pipe_sign"}
-    top = lambda y0: box(3.6, y0, 12.4, y0 + 0.4, {"up": up, "down": plain, "north": plain, "south": plain, "east": plain, "west": plain})
+    plain = dict(uv=[1, 1, 1.5, 1.5], texture="#sign", **shade)          # edges: plain plate colour
+    out = dict(uv=[0, 0, 16, 16], texture="#plain", **shade)             # outer faces: outlined plate
+    def faces(**over):
+        f = {d: plain for d in ("up", "down", "north", "south", "east", "west")}
+        f.update(over)
+        return f
+    def box(x0, y0, x1, y1, f):
+        return {"from": [x0, y0, 4], "to": [x1, y1, 12], "faces": f}
+    tex = {"particle": "create_pipe_signs:block/pipe_sign", "sign": "create_pipe_signs:block/pipe_sign", "plain": "create_pipe_signs:block/pipe_sign_plain"}
+    top = lambda y0: box(3.6, y0, 12.4, y0 + 0.4, faces(up=up))
     # alone: a closed ring around the pipe (core is 4..12), the arrow plate on top
-    m = {"ambientocclusion": False, "textures": tex, "elements": [top(12), box(3.6, 3.6, 12.4, 4, all_side), box(3.6, 4, 4, 12, all_side), box(12, 4, 12.4, 12, all_side)]}
+    m = {"ambientocclusion": False, "textures": tex, "elements": [top(12), box(3.6, 3.6, 12.4, 4, faces(down=out)),
+         box(3.6, 4, 4, 12, faces(west=out)), box(12, 4, 12.4, 12, faces(east=out))]}
     # with a label on the pipe: only the arrow plate, lying on the label's ring
     json.dump({"ambientocclusion": False, "textures": tex, "elements": [top(12.4)]}, open(A + f"models/block/pipe_sign_stacked_{b}.json", "w"))
     json.dump(m, open(A + f"models/block/pipe_sign_{b}.json", "w"))

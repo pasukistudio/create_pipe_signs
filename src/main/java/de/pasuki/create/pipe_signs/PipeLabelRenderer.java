@@ -81,16 +81,16 @@ public class PipeLabelRenderer implements BlockEntityRenderer<SignBlockEntity> {
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(texture(block.getColor())));
         PoseStack.Pose p = pose.last();
         // board on the pipe's surface (textured), ring behind and beside the pipe (plain edge colour)
-        box(vc, p, -0.5F, -boardHalfY, SURFACE, 0.5F, boardHalfY, SURFACE + T, true, light, overlay);
+        box(vc, p, -0.5F, -boardHalfY, SURFACE, 0.5F, boardHalfY, SURFACE + T, PZ, light, overlay);
         float far = SURFACE - 0.5F - T;
         if (axisIsX) {
-            box(vc, p, -0.5F, -HALF, far, 0.5F, HALF, far + T, false, light, overlay);
-            box(vc, p, -0.5F, 0.25F, far, 0.5F, HALF, SURFACE, false, light, overlay);
-            box(vc, p, -0.5F, -HALF, far, 0.5F, -0.25F, SURFACE, false, light, overlay);
+            box(vc, p, -0.5F, -HALF, far, 0.5F, HALF, far + T, NZ, light, overlay);
+            box(vc, p, -0.5F, 0.25F, far, 0.5F, HALF, SURFACE, PY, light, overlay);
+            box(vc, p, -0.5F, -HALF, far, 0.5F, -0.25F, SURFACE, NY, light, overlay);
         } else {
-            box(vc, p, -HALF, -bandHalf, far, HALF, bandHalf, far + T, false, light, overlay);
-            box(vc, p, 0.25F, -bandHalf, far, HALF, bandHalf, SURFACE, false, light, overlay);
-            box(vc, p, -HALF, -bandHalf, far, -0.25F, bandHalf, SURFACE, false, light, overlay);
+            box(vc, p, -HALF, -bandHalf, far, HALF, bandHalf, far + T, NZ, light, overlay);
+            box(vc, p, 0.25F, -bandHalf, far, HALF, bandHalf, SURFACE, PX, light, overlay);
+            box(vc, p, -HALF, -bandHalf, far, -0.25F, bandHalf, SURFACE, NX, light, overlay);
         }
 
         drawText(sign, pose, buffer, light);
@@ -131,36 +131,56 @@ public class PipeLabelRenderer implements BlockEntityRenderer<SignBlockEntity> {
         return ResourceLocation.fromNamespaceAndPath(CreatePipeSigns.MOD_ID, "textures/entity/signs/label_" + color.getName() + ".png");
     }
 
-    // the sign texture is 64x32; the board area is x 2..26, y 2..14, edge colour at (0,0)
+    // faces of a box, as bit mask
+    private static final int PX = 1, NX = 2, PY = 4, NY = 8, PZ = 16, NZ = 32;
+
+    // the sign texture is 64x32; the board area (with its dark outline) is x 2..26, y 2..14, a plain board pixel at (6,6)
+    private static final float U0 = 2F / 64F, U1 = 26F / 64F, V0 = 2F / 32F, V1 = 14F / 32F, PU = 6.5F / 64F, PV = 6.5F / 32F;
+
+    /** A box; the faces in {@code outlined} show the board area with its dark outline, the others the plain board colour. */
     private static void box(VertexConsumer vc, PoseStack.Pose p, float x0, float y0, float z0, float x1, float y1, float z1,
-                            boolean board, int light, int overlay) {
-        float eu = 6.5F / 64F, ev = 6.5F / 32F;   // a plain board-coloured pixel
-        // front (+z)
-        if (board)
-            quad(vc, p, x0, y0, x1, y1, z1, 0, 0, 1, 2F / 64F, 14F / 32F, 26F / 64F, 2F / 32F, light, overlay, true);
-        else
-            quad(vc, p, x0, y0, x1, y1, z1, 0, 0, 1, eu, ev, eu, ev, light, overlay, true);
-        quad(vc, p, x0, y0, x1, y1, z0, 0, 0, -1, eu, ev, eu, ev, light, overlay, true);
-        side(vc, p, new float[]{x0, y0, z0, x0, y1, z0, x0, y1, z1, x0, y0, z1}, -1, 0, 0, eu, ev, light, overlay);
-        side(vc, p, new float[]{x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1}, 1, 0, 0, eu, ev, light, overlay);
-        side(vc, p, new float[]{x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1}, 0, -1, 0, eu, ev, light, overlay);
-        side(vc, p, new float[]{x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1}, 0, 1, 0, eu, ev, light, overlay);
+                            int outlined, int light, int overlay) {
+        face(vc, p, PZ, outlined, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, light, overlay);
+        face(vc, p, NZ, outlined, x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, light, overlay);
+        face(vc, p, NX, outlined, x0, y0, z0, x0, y1, z0, x0, y1, z1, x0, y0, z1, light, overlay);
+        face(vc, p, PX, outlined, x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1, light, overlay);
+        face(vc, p, NY, outlined, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, light, overlay);
+        face(vc, p, PY, outlined, x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1, light, overlay);
     }
 
-    private static void quad(VertexConsumer vc, PoseStack.Pose p, float x0, float y0, float x1, float y1, float z,
-                             float nx, float ny, float nz, float uA, float vA, float uB, float vB, int light, int overlay, boolean xy) {
-        vertex(vc, p, x0, y0, z, uA, vA, nx, ny, nz, light, overlay);
-        vertex(vc, p, x1, y0, z, uB, vA, nx, ny, nz, light, overlay);
-        vertex(vc, p, x1, y1, z, uB, vB, nx, ny, nz, light, overlay);
-        vertex(vc, p, x0, y1, z, uA, vB, nx, ny, nz, light, overlay);
-    }
-
-    private static void side(VertexConsumer vc, PoseStack.Pose p, float[] c, float nx, float ny, float nz, float u, float v, int light, int overlay) {
+    private static void face(VertexConsumer vc, PoseStack.Pose p, int bit, int outlined, float... c) {
+        int light = (int) c[12], overlay = (int) c[13];
+        boolean tex = (outlined & bit) != 0;
+        // the long side of the face runs along u of the texture region, the short side along v
+        float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
         for (int i = 0; i < 4; i++)
-            vertex(vc, p, c[i * 3], c[i * 3 + 1], c[i * 3 + 2], u, v, nx, ny, nz, light, overlay);
-    }
-
-    private static void vertex(VertexConsumer vc, PoseStack.Pose p, float x, float y, float z, float u, float v, float nx, float ny, float nz, int light, int overlay) {
-        vc.addVertex(p, x, y, z).setColor(-1).setUv(u, v).setOverlay(overlay).setLight(light).setNormal(p, lightX, lightY, lightZ);   // same lighting on every plate
+            for (int k = 0; k < 3; k++) {
+                min[k] = Math.min(min[k], c[i * 3 + k]);
+                max[k] = Math.max(max[k], c[i * 3 + k]);
+            }
+        int fixed = bit == PX || bit == NX ? 0 : bit == PY || bit == NY ? 1 : 2;
+        int ua = -1, va = -1;
+        for (int k = 0; k < 3; k++) {
+            if (k == fixed)
+                continue;
+            if (ua < 0)
+                ua = k;
+            else if (max[k] - min[k] > max[ua] - min[ua]) {
+                va = ua;
+                ua = k;
+            } else
+                va = k;
+        }
+        for (int i = 0; i < 4; i++) {
+            float u = PU, v = PV;
+            if (tex) {
+                float fu = (c[i * 3 + ua] - min[ua]) / Math.max(1e-6F, max[ua] - min[ua]);
+                float fv = (c[i * 3 + va] - min[va]) / Math.max(1e-6F, max[va] - min[va]);
+                u = U0 + fu * (U1 - U0);
+                v = V1 + fv * (V0 - V1);
+            }
+            vc.addVertex(p, c[i * 3], c[i * 3 + 1], c[i * 3 + 2]).setColor(-1).setUv(u, v).setOverlay(overlay).setLight(light)
+                    .setNormal(p, lightX, lightY, lightZ);   // same lighting on every plate
+        }
     }
 }
