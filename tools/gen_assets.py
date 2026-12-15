@@ -97,8 +97,9 @@ def symbol_pixel(shape, n=64):
         hits = sum(shape((x + (i + .5) / 4) / n, (y + (j + .5) / 4) / n) for i in range(4) for j in range(4))
         return INK if hits >= 8 else BG
     return px
-THICKEN = {"corrosive": 3, "explosive": 3}   # thin line art gets a bit heavier
-def from_source(name, size=64, margin=0.08):
+THICKEN = {}   # thin line art gets a bit heavier
+SRC_OPTS = {"corrosive": dict(size=256, margin=0.03, red=True)}   # detailed picture: bigger texture, keep the red diamond as ink
+def from_source(name, size=64, margin=0.08, red=False):
     """Public-domain picture (tools/sources/<name>.png, see docs/CREDITS.md) -> dark ink on the light plate."""
     from PIL import Image
     im = Image.open(f"tools/sources/{name}.png").convert("RGBA")
@@ -106,7 +107,7 @@ def from_source(name, size=64, margin=0.08):
     rgb = white.convert("RGB")
     # ink = pixels that are dark in every channel (this drops the red border of the GHS diamonds and the yellow of the triangle)
     mask = Image.new("L", im.size, 0)
-    mask.putdata([255 if max(px) < 95 else 0 for px in rgb.getdata()])
+    mask.putdata([255 if (max(px) < 95 or (red and px[0] > 140 and px[1] < 100 and px[2] < 100)) else 0 for px in rgb.getdata()])
     if name in THICKEN:
         from PIL import ImageFilter
         mask = mask.filter(ImageFilter.MaxFilter(THICKEN[name]))
@@ -125,7 +126,7 @@ def from_source(name, size=64, margin=0.08):
 
 for name, shape in SYMBOLS.items():
     if os.path.exists(f"tools/sources/{name}.png"):
-        from_source(name)
+        from_source(name, **SRC_OPTS.get(name, {}))
     else:
         png(A + f"textures/block/pipe_sign_{name}.png", 64, 64, symbol_pixel(shape))
 
